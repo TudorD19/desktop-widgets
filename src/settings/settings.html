@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>Desktop Widgets – Settings</title>
+<link rel="stylesheet" href="settings.css">
+</head>
+<body>
+  <header>
+    <h1>Desktop Widgets</h1>
+    <p class="muted">Your widgets live on your desktop, behind your other windows. Drag them anywhere. Right-click a widget for options. This app is also in the tray (the ^ arrow near the clock).</p>
+  </header>
+
+  <section>
+    <h2>Widgets</h2>
+    <div class="card">
+      <label class="row"><span>🎵 Spotify</span><input type="checkbox" data-widget="spotify"></label>
+      <label class="row"><span>⛅ Weather</span><input type="checkbox" data-widget="weather"></label>
+      <label class="row"><span>🔋 Battery</span><input type="checkbox" data-widget="battery"></label>
+      <label class="row"><span>🖼️ Photo</span><input type="checkbox" data-widget="photo"></label>
+      <label class="row"><span>✳️ Claude Status</span><input type="checkbox" data-widget="claude"></label>
+      <label class="row"><span>Lock widget positions</span><input type="checkbox" id="locked"></label>
+      <label class="row"><span>Start with Windows</span><input type="checkbox" id="startWithWindows"></label>
+    </div>
+  </section>
+
+  <section>
+    <h2>Weather</h2>
+    <div class="card">
+      <div class="row"><span>Current city</span><strong id="cityName">Not set</strong></div>
+      <div class="row stack">
+        <div class="inline">
+          <input type="text" id="cityInput" placeholder="Type your city, e.g. Chicago">
+          <button id="citySearch">Search</button>
+        </div>
+        <div id="cityResults" class="results"></div>
+      </div>
+      <div class="row">
+        <span>Units</span>
+        <div class="seg">
+          <button data-units="fahrenheit">°F</button>
+          <button data-units="celsius">°C</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Spotify</h2>
+    <div class="card">
+      <div class="row"><span>Status</span><strong id="spStatus">Not connected</strong></div>
+      <div class="row stack">
+        <span>Client ID <a href="#" id="spHelp">(how do I get this?)</a></span>
+        <div class="inline">
+          <input type="text" id="clientId" placeholder="Paste your Spotify Client ID here" spellcheck="false">
+          <button id="saveClient">Save</button>
+        </div>
+        <small class="muted">When you create your Spotify app, use this exact Redirect URI:
+          <code id="redirect"></code> <button class="link" id="copyRedirect">Copy</button></small>
+      </div>
+      <div class="row">
+        <button class="primary" id="spConnect">Connect Spotify</button>
+        <button id="spDisconnect" class="hidden">Disconnect</button>
+      </div>
+      <div id="spMsg" class="msg"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Photo</h2>
+    <div class="card">
+      <div class="row stack">
+        <div id="thumbs" class="thumbs"></div>
+        <div class="inline">
+          <button class="primary" id="choosePhotos">Choose photos…</button>
+          <button id="clearPhotos">Remove all</button>
+        </div>
+        <small class="muted">Pick one photo, or pick several and they'll rotate.</small>
+      </div>
+      <label class="row"><span>Large photo widget</span><input type="checkbox" id="photoLarge"></label>
+      <div class="row">
+        <span>Change photo every</span>
+        <select id="photoInterval">
+          <option value="10">10 seconds</option>
+          <option value="15">15 seconds</option>
+          <option value="30">30 seconds</option>
+          <option value="60">1 minute</option>
+          <option value="300">5 minutes</option>
+          <option value="1800">30 minutes</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <footer class="muted">Version <span id="version"></span> · Runs fully on your computer. No AI, no tokens.</footer>
+  <script src="settings.js"></script>
+</body>
+</html>

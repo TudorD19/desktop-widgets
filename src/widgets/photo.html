@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' file: data:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>Photo</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  .widget { background: #2a2a2e; }
+  .pic {
+    position: absolute; inset: 0;
+    background: center/cover no-repeat;
+    opacity: 0; transition: opacity 1.2s ease;
+  }
+  .pic.on { opacity: 1; }
+  .hint svg { width: 36px; height: 36px; fill: rgba(255,255,255,.55); }
+</style>
+</head>
+<body data-kind="photo">
+  <div class="widget">
+    <div class="pic" id="a"></div>
+    <div class="pic" id="b"></div>
+    <div class="hint" id="hint">
+      <svg viewBox="0 0 24 24"><path d="M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm0 2v9.6l3.5-3.5 3 3 4.5-4.5 3 3V6zm4 3.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z"/></svg>
+      <button id="choose">Choose Photo</button>
+    </div>
+  </div>
+  <script src="common.js"></script>
+  <script src="photo.js"></script>
+</body>
+</html>
