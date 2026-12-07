@@ -81,7 +81,14 @@ async function refresh() {
 }
 
 $('hintBtn').onclick = () => window.widgets.openSettings();
-window.widgets.onSettings(refresh);
+// Only reload when a calendar is added or removed (settings also change for other reasons).
+let calKey = null;
+window.widgets.onSettings((s) => {
+  const key = JSON.stringify(s.calendars);
+  if (calKey !== null && key !== calKey) refresh();
+  calKey = key;
+});
+window.widgets.getSettings().then((s) => { calKey = JSON.stringify(s.calendars); });
 window.widgets.onRefresh(refresh);
 window.addEventListener('online', refresh);
 refresh();

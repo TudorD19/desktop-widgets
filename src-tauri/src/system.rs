@@ -27,11 +27,13 @@ pub fn battery() -> Value {
 /// `percent`: 0-100 or 255 (unknown). `seconds_left`: u32::MAX when unknown.
 #[cfg_attr(not(windows), allow(dead_code))]
 pub fn battery_from_status(ac: u8, flag: u8, percent: u8, seconds_left: u32) -> Value {
-    if flag == 128 || flag == 255 || percent > 100 {
+    // 128 = "no system battery" (255 means "unknown right now", which also has that bit set).
+    let no_battery = flag != 255 && flag & 128 != 0;
+    if no_battery || percent > 100 {
         return json!({ "hasBattery": false });
     }
     let plugged_in = ac == 1;
-    let charging = flag & 8 != 0;
+    let charging = if flag == 255 { plugged_in && percent < 100 } else { flag & 8 != 0 };
     json!({
         "hasBattery": true,
         "level": f64::from(percent) / 100.0,
@@ -109,6 +111,8 @@ mod tests {
     #[test]
     fn battery_numbers() {
         assert_eq!(battery_from_status(1, 128, 255, u32::MAX)["hasBattery"], false);
+        assert_eq!(battery_from_status(1, 255, 255, u32::MAX)["hasBattery"], false);
+        assert_eq!(battery_from_status(1, 255, 70, u32::MAX)["charging"], true);
         let b = battery_from_status(0, 1, 55, 3600);
         assert_eq!(b["level"], 0.55);
         assert_eq!(b["charging"], false);

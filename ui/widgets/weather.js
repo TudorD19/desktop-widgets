@@ -85,7 +85,14 @@ async function refresh() {
 }
 
 $('hintBtn').onclick = () => window.widgets.openSettings();
-window.widgets.onSettings(() => refresh());
+// Only reload when the city or units change (settings also change for other reasons).
+let weatherKey = null;
+window.widgets.onSettings((s) => {
+  const key = JSON.stringify([s.city, s.units]);
+  if (weatherKey !== null && key !== weatherKey) refresh();
+  weatherKey = key;
+});
+window.widgets.getSettings().then((s) => { weatherKey = JSON.stringify([s.city, s.units]); });
 window.widgets.onRefresh(refresh);
 window.addEventListener('online', refresh);
 refresh();
