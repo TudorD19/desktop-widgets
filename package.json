@@ -1,48 +1,16 @@
 {
   "name": "desktop-widgets",
   "productName": "Desktop Widgets",
-  "version": "1.2.0",
-  "description": "Mac-style desktop widgets for Windows: Spotify, weather, battery and a photo frame.",
-  "main": "src/main.js",
+  "version": "2.0.0",
+  "description": "Mac-style desktop widgets for Windows, built with Tauri and Rust.",
   "license": "MIT",
   "private": true,
   "scripts": {
-    "start": "electron .",
-    "dist": "electron-builder --win nsis --x64"
-  },
-  "dependencies": {
-    "ical-expander": "^3.2.0",
-    "koffi": "^3.4.0"
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build"
   },
   "devDependencies": {
-    "electron": "^45.6.1",
-    "electron-builder": "^26.18.0"
-  },
-  "build": {
-    "appId": "com.desktopwidgets.app",
-    "productName": "Desktop Widgets",
-    "files": [
-      "src/**/*",
-      "assets/**/*",
-      "package.json"
-    ],
-    "asarUnpack": [
-      "node_modules/koffi/**",
-      "node_modules/@koromix/**"
-    ],
-    "directories": {
-      "output": "dist"
-    },
-    "win": {
-      "target": "nsis",
-      "icon": "build/icon.ico"
-    },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "shortcutName": "Desktop Widgets"
-    }
+    "@tauri-apps/cli": "^2.13.0"
   }
 }

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Weather</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  .widget { background: linear-gradient(180deg, #2b6cc4 0%, #4f97e3 100%); transition: background 1s; }
+  .widget.night { background: linear-gradient(180deg, #0b1630 0%, #263c6b 100%); }
+  .widget.cloudy { background: linear-gradient(180deg, #4b5d73 0%, #7d8ea3 100%); }
+  .widget.cloudy.night { background: linear-gradient(180deg, #1d2532 0%, #3b475a 100%); }
+  .widget.rain { background: linear-gradient(180deg, #3a4a5e 0%, #5d7088 100%); }
+  .widget.rain.night { background: linear-gradient(180deg, #141c28 0%, #2c3a4e 100%); }
+  .widget.snow { background: linear-gradient(180deg, #7f93ad 0%, #b6c5d8 100%); }
+  .widget.storm { background: linear-gradient(180deg, #23262e 0%, #4a4f5e 100%); }
+
+  .content { position: absolute; inset: 0; padding: 14px 16px; display: flex; flex-direction: column; }
+  .top { display: flex; justify-content: space-between; }
+  .city { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 4px; }
+  .city svg { width: 11px; height: 11px; fill: #fff; }
+  .temp { font-size: 42px; font-weight: 300; line-height: 1; margin-top: 2px; letter-spacing: -1px; }
+  .right { text-align: right; font-size: 12px; font-weight: 600; display: flex; flex-direction: column; align-items: flex-end; }
+  .icon { font-size: 22px; line-height: 1; margin-bottom: 4px; }
+  .cond { max-width: 150px; }
+  .days {
+    margin-top: auto; display: grid; grid-template-columns: repeat(6, 1fr); text-align: center;
+    border-top: 1px solid rgba(255,255,255,.22); padding-top: 7px;
+  }
+  .day { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; }
+  .day .d { font-weight: 600; opacity: .8; }
+  .day .i { font-size: 16px; line-height: 1.2; }
+  .day .t { font-weight: 600; }
+  .day .lo { opacity: .65; font-weight: 500; }
+</style>
+</head>
+<body data-kind="weather">
+  <div class="widget" id="w">
+    <div class="content hidden" id="content">
+      <div class="top">
+        <div>
+          <div class="city"><span id="city" class="ellipsis">—</span>
+            <svg viewBox="0 0 24 24"><path d="M21 3 3 10.5l7.5 3 3 7.5z"/></svg></div>
+          <div class="temp" id="temp">--°</div>
+        </div>
+        <div class="right">
+          <div class="icon" id="icon"></div>
+          <div class="cond" id="cond"></div>
+          <div id="hilo"></div>
+        </div>
+      </div>
+      <div class="days" id="days"></div>
+    </div>
+    <div class="hint" id="hint">
+      <div id="hintText">Pick your city in Settings to see the weather.</div>
+      <button id="hintBtn">Open Settings</button>
+    </div>
+  </div>
+  <script src="../bridge.js"></script>
+  <script src="common.js"></script>
+  <script src="weather.js"></script>
+</body>
+</html>

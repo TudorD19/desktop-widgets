@@ -1,0 +1,75 @@
+# Makes a new release. How to use it (see RELEASING.md for the full guide):
+#   1. Put the new version number in package.json (for example "2.0.1").
+#   2. On GitHub: Actions tab -> "Release" -> "Run workflow".
+#   3. About 15 minutes later a *draft* release appears on the Releases page with the
+#      installer and the update files. Check it, then click "Publish release".
+# Everyone's app then updates itself within a few hours.
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the one-time setup was done
+        shell: bash
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          if grep -q "PASTE_YOUR_PUBLIC_KEY_HERE" src-tauri/tauri.conf.json; then
+            echo "::error::The update public key is missing. Follow step 2 in RELEASING.md (paste your public key into src-tauri/tauri.conf.json)."
+            exit 1
+          fi
+          if [ -z "$TAURI_SIGNING_PRIVATE_KEY" ]; then
+            echo "::error::The TAURI_SIGNING_PRIVATE_KEY secret is missing. Follow step 3 in RELEASING.md."
+            exit 1
+          fi
+          version=$(node -p "require('./package.json').version")
+          if git ls-remote --exit-code --tags origin "refs/tags/v$version" >/dev/null 2>&1; then
+            echo "::error::Version $version was already released. Change the version in package.json first (for example to the next number)."
+            exit 1
+          fi
+          echo "Releasing version $version"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri -> target
+
+      - name: Install the Tauri command line tool
+        run: npm ci
+
+      - name: Run the tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml
+
+      - name: Build, sign and upload to a draft release
+        uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          tagName: v__VERSION__
+          releaseName: Desktop Widgets v__VERSION__
+          releaseBody: |
+            **Download `Desktop.Widgets_x.x.x_x64-setup.exe` below and double-click it to install.**
+
+            Already have version 2.0 or newer? You don't need to download anything: the app updates itself.
+            Coming from version 1.x (the zip)? Quit the old app first (tray icon → Quit), install this, then delete the old folder.
+          releaseDraft: true
+          prerelease: false
+          updaterJsonPreferNsis: true
