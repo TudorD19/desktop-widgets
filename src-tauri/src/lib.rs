@@ -29,6 +29,11 @@ use tauri_plugin_autostart::ManagerExt as _;
 pub const MAX_CLOCK_CITIES: usize = 3;
 const AUTOSTART_ARG: &str = "--autostart";
 
+/// Settings for Windows' web engine (WebView2), used by every window. All windows must use
+/// exactly the same ones. The first part is Tauri's normal setting; `--process-per-site`
+/// lets all the widgets share one web process instead of one each, which saves a lot of memory.
+pub const BROWSER_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --process-per-site";
+
 pub struct AppState {
     pub store: Arc<store::Store>,
     pub http: reqwest::Client,
@@ -108,6 +113,7 @@ pub fn open_settings(app: &AppHandle) {
         .inner_size(560.0, 760.0)
         .min_inner_size(480.0, 500.0)
         .background_color(tauri::window::Color(28, 28, 30, 255))
+        .additional_browser_args(BROWSER_ARGS)
         .center()
         .build();
     match built {
@@ -245,6 +251,32 @@ pub fn run() {
                     let _ = h.run_on_main_thread(move || widgets::ensure_all_on_screen(&h2));
                 }
             });
+
+            // The old version (1.x) still running would show a second set of widgets.
+            #[cfg(windows)]
+            {
+                let h = handle.clone();
+                std::thread::spawn(move || {
+                    let old = migrate::old_version_running();
+                    if old.is_empty() {
+                        return;
+                    }
+                    use tauri_plugin_dialog::{DialogExt, MessageDialogButtons};
+                    h.dialog()
+                        .message(
+                            "The old version of Desktop Widgets is still running, so you would see two sets of widgets.\n\n\
+                             Close the old version now? (Your settings were already copied over. Afterwards you can delete \
+                             the old \"Desktop Widgets\" folder you unzipped.)",
+                        )
+                        .title("Desktop Widgets")
+                        .buttons(MessageDialogButtons::OkCancelCustom("Close old version".into(), "Leave it".into()))
+                        .show(move |yes| {
+                            if yes {
+                                migrate::close_old_version(&old);
+                            }
+                        });
+                });
+            }
 
             // First run: open settings so it's obvious what to do (but not when Windows
             // starts the app at login).

@@ -164,3 +164,52 @@ mod electron {
         }
     }
 }
+
+#[cfg_attr(not(windows), allow(dead_code))]
+/// Finds copies of the old version (1.x) that are still running. They have the same
+/// program name as this version but live in a different folder.
+pub fn old_version_running() -> Vec<sysinfo::Pid> {
+    use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, System, UpdateKind};
+    let me = std::process::id();
+    let my_exe = std::env::current_exe().ok().and_then(|p| p.canonicalize().ok());
+    let mut sys = System::new();
+    sys.refresh_processes_specifics(
+        ProcessesToUpdate::All,
+        true,
+        ProcessRefreshKind::nothing().with_exe(UpdateKind::OnlyIfNotSet),
+    );
+    sys.processes()
+        .iter()
+        .filter(|(pid, p)| {
+            pid.as_u32() != me
+                && p.name().to_string_lossy().eq_ignore_ascii_case("Desktop Widgets.exe")
+                && match (p.exe().and_then(|e| e.canonicalize().ok()), &my_exe) {
+                    (Some(theirs), Some(mine)) => theirs != *mine,
+                    // Can't tell where it lives: leave it alone.
+                    _ => false,
+                }
+        })
+        .map(|(pid, _)| *pid)
+        .collect()
+}
+
+#[cfg_attr(not(windows), allow(dead_code))]
+/// Closes the old version's processes.
+pub fn close_old_version(pids: &[sysinfo::Pid]) {
+    use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, System};
+    let mut sys = System::new();
+    sys.refresh_processes_specifics(ProcessesToUpdate::Some(pids), true, ProcessRefreshKind::nothing());
+    for pid in pids {
+        if let Some(p) = sys.process(*pid) {
+            p.kill();
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn does_not_find_itself() {
+        assert!(super::old_version_running().is_empty());
+    }
+}

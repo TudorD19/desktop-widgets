@@ -24,7 +24,6 @@ pub const PRESETS: &[Preset] = &[
     Preset { id: "verge", name: "The Verge", url: "https://www.theverge.com/rss/index.xml" },
     Preset { id: "ars", name: "Ars Technica", url: "https://feeds.arstechnica.com/arstechnica/index" },
     Preset { id: "hn", name: "Hacker News", url: "https://news.ycombinator.com/rss" },
-    Preset { id: "espn", name: "ESPN", url: "https://www.espn.com/espn/rss/news" },
     Preset { id: "science", name: "ScienceDaily", url: "https://www.sciencedaily.com/rss/top/science.xml" },
 ];
 

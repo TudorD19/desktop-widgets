@@ -169,6 +169,7 @@ pub fn create(app: &AppHandle, kind: &str) {
         .always_on_bottom(true)
         .focused(false)
         .visible(false)
+        .additional_browser_args(crate::BROWSER_ARGS)
         .build();
     let win = match built {
         Ok(w) => w,
