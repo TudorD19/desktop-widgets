@@ -18,6 +18,8 @@ Mac-style widgets that sit right on your desktop wallpaper, behind your other wi
 
 ![Calendar widget, with events and before setup](docs/calendar-preview.png)
 
+![New in 2.0: News, World Clock and System Monitor widgets](docs/new-widgets-preview.png)
+
 *(Previews use sample data.)*
 
 **It costs nothing to run.** It's a normal Windows app. It never uses Claude or any AI, so no tokens are used, ever.

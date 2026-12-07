@@ -107,7 +107,9 @@ pub async fn check(app: &AppHandle) -> Status {
 
 fn friendly_error(e: &str) -> String {
     let lower = e.to_lowercase();
-    if lower.contains("404") || lower.contains("could not fetch a valid release json") {
+    if lower.contains("pubkey") || lower.contains("public key") || lower.contains("base64") {
+        "Automatic updates aren't set up in this copy of the app yet.".into()
+    } else if lower.contains("404") || lower.contains("could not fetch a valid release json") {
         "No update information is published yet.".into()
     } else if lower.contains("signature") {
         "The update's signature didn't match, so it was not installed.".into()
