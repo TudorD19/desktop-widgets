@@ -24,6 +24,16 @@ function render(next) {
   $('photoLarge').checked = s.widgets.photo.large;
   $('photoInterval').value = String(s.photoInterval);
   $('version').textContent = s.version;
+  $('calList').innerHTML = '';
+  s.calendars.forEach((c, i) => {
+    const row = document.createElement('div');
+    row.className = 'cal-item';
+    row.innerHTML = '<span class="swatch"></span><span class="name"></span><button>Remove</button>';
+    row.querySelector('.swatch').style.background = c.color;
+    row.querySelector('.name').textContent = c.name;
+    row.querySelector('button').onclick = async () => render(await api.calendarRemove(i));
+    $('calList').appendChild(row);
+  });
 }
 
 const update = async (patch) => render(await api.updateSettings(patch));
@@ -60,6 +70,25 @@ async function searchCity() {
 $('citySearch').onclick = searchCity;
 $('cityInput').onkeydown = (e) => { if (e.key === 'Enter') searchCity(); };
 document.querySelectorAll('[data-units]').forEach((b) => { b.onclick = () => update({ units: b.dataset.units }); });
+
+// Calendar
+function calMsg(text, kind = '') {
+  $('calMsg').textContent = text;
+  $('calMsg').className = 'msg ' + kind;
+}
+$('calHelp').onclick = (e) => { e.preventDefault(); api.openExternal('https://calendar.google.com/calendar/r/settings'); };
+async function addCalendar() {
+  const url = $('calUrl').value.trim();
+  if (!url) return calMsg('Paste the secret iCal link first.', 'err');
+  calMsg('Checking the link…');
+  const r = await api.calendarAdd(url);
+  if (r.error) return calMsg(r.error, 'err');
+  $('calUrl').value = '';
+  calMsg('Calendar added! 🎉', 'ok');
+  render(r.settings);
+}
+$('calAdd').onclick = addCalendar;
+$('calUrl').onkeydown = (e) => { if (e.key === 'Enter') addCalendar(); };
 
 // Spotify
 function msg(text, kind = '') {

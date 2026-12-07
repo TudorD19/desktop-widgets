@@ -20,6 +20,7 @@
       <label class="row"><span>🔋 Battery</span><input type="checkbox" data-widget="battery"></label>
       <label class="row"><span>🖼️ Photo</span><input type="checkbox" data-widget="photo"></label>
       <label class="row"><span>✳️ Claude Status</span><input type="checkbox" data-widget="claude"></label>
+      <label class="row"><span>📅 Calendar</span><input type="checkbox" data-widget="calendar"></label>
       <label class="row"><span>Lock widget positions</span><input type="checkbox" id="locked"></label>
       <label class="row"><span>Start with Windows</span><input type="checkbox" id="startWithWindows"></label>
     </div>
@@ -43,6 +44,24 @@
           <button data-units="celsius">°C</button>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Calendar</h2>
+    <div class="card">
+      <div class="row stack">
+        <div id="calList" class="cal-list"></div>
+        <span>Add a Google Calendar <a href="#" id="calHelp">(where do I find this link?)</a></span>
+        <div class="inline">
+          <input type="text" id="calUrl" placeholder="Paste the &quot;Secret address in iCal format&quot;" spellcheck="false">
+          <button class="primary" id="calAdd">Add</button>
+        </div>
+        <small class="muted">Google Calendar → ⚙️ Settings → click your calendar on the left → scroll to
+          <b>Integrate calendar</b> → copy <b>Secret address in iCal format</b>. Keep this link private.
+          It's saved encrypted on this laptop only.</small>
+      </div>
+      <div id="calMsg" class="msg"></div>
     </div>
   </section>
 

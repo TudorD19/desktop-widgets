@@ -13,6 +13,9 @@ contextBridge.exposeInMainWorld('widgets', {
   searchCity: (q) => ipcRenderer.invoke('search-city', q),
   getWeather: () => ipcRenderer.invoke('get-weather'),
   getClaudeStatus: () => ipcRenderer.invoke('get-claude-status'),
+  getCalendar: () => ipcRenderer.invoke('get-calendar'),
+  calendarAdd: (url) => ipcRenderer.invoke('calendar-add', url),
+  calendarRemove: (index) => ipcRenderer.invoke('calendar-remove', index),
 
   spotifyConnect: () => ipcRenderer.invoke('spotify-connect'),
   spotifyDisconnect: () => ipcRenderer.invoke('spotify-disconnect'),

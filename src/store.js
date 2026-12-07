@@ -1,13 +1,14 @@
 // A tiny settings store: saves everything to one JSON file in the app's data folder.
 const fs = require('fs');
 const path = require('path');
-const { app } = require('electron');
+const { app, safeStorage } = require('electron');
 
 const DEFAULTS = {
   units: 'fahrenheit',          // 'fahrenheit' or 'celsius'
   city: null,                   // { name, latitude, longitude, country }
   spotifyClientId: '',
   spotifyTokens: null,          // encrypted string (see spotify.js)
+  calendars: null,              // encrypted list of private calendar (iCal) addresses
   photos: [],                   // file paths inside the app's data folder
   photoInterval: 15,            // seconds between photos when there is more than one
   startWithWindows: false,
@@ -18,6 +19,7 @@ const DEFAULTS = {
     battery: { enabled: true, bounds: null },
     photo: { enabled: true, bounds: null },
     claude: { enabled: true, bounds: null },
+    calendar: { enabled: true, bounds: null },
   },
 };
 
@@ -61,4 +63,21 @@ function set(patch) {
   return data;
 }
 
-module.exports = { load, get, set, save };
+// Secrets (like private calendar links) are encrypted with Windows' own protection when possible.
+function encrypt(value) {
+  const json = JSON.stringify(value);
+  return safeStorage.isEncryptionAvailable()
+    ? 'enc:' + safeStorage.encryptString(json).toString('base64')
+    : 'raw:' + json;
+}
+
+function decrypt(v) {
+  if (!v) return null;
+  try {
+    if (v.startsWith('enc:')) return JSON.parse(safeStorage.decryptString(Buffer.from(v.slice(4), 'base64')));
+    if (v.startsWith('raw:')) return JSON.parse(v.slice(4));
+  } catch {}
+  return null;
+}
+
+module.exports = { load, get, set, save, encrypt, decrypt };

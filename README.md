@@ -6,11 +6,14 @@ Mac-style widgets that sit right on your desktop wallpaper, behind your other wi
 - ⛅ **Weather**: the temperature now plus a 6-day forecast (from Open-Meteo, free, no account)
 - 🔋 **Battery**: your laptop's charge, and whether it's charging
 - 🖼️ **Photo frame**: any picture you choose (pick several and they slowly rotate)
+- 📅 **Calendar**: today's date and your next events from Google Calendar (or any calendar with an iCal link)
 - ✳️ **Claude Status**: whether Claude is up or having problems, from Anthropic's public status page (checks every 2 minutes, click it to open the full status page)
 
 ![Widgets preview](docs/widgets-preview.png)
 
 ![Claude Status widget, normal and during an incident](docs/claude-status-preview.png)
+
+![Calendar widget, with events and before setup](docs/calendar-preview.png)
 
 *(Previews use sample data.)*
 
@@ -40,7 +43,23 @@ Mac-style widgets that sit right on your desktop wallpaper, behind your other wi
 2. Pick one picture, or hold **Ctrl** and click several to make a slideshow.
 3. Want it bigger? Turn on **Large photo widget**.
 
-## Part 4: Connect Spotify (about 5 minutes, one time only)
+## Part 4: Add your Google Calendar (about 2 minutes)
+
+You don't need to sign in to Google or set anything up. You just copy one private link from Google Calendar.
+
+1. On a computer, open **https://calendar.google.com/calendar/r/settings** (the link in the app's Settings opens it for you).
+2. On the left, under **Settings for my calendars**, click your calendar (usually your name).
+3. Scroll down to **Integrate calendar** and copy the **Secret address in iCal format** (it ends in `basic.ics`).
+4. In the app's **Settings → Calendar**, paste it and click **Add**.
+5. Want more calendars (school, work, a shared family one)? Repeat for each. Each gets its own color.
+
+The widget checks for changes every 5 minutes, so a new event can take a few minutes to appear.
+
+> **Keep that link private.** Anyone who has it can see your calendar. The app stores it **encrypted, only on your laptop**. It's never put in this code. If you think it leaked, click **Reset** next to it in Google Calendar's settings and add the new one.
+>
+> If you don't see "Secret address", your school or work Google account may have turned it off. Personal Gmail accounts always have it.
+
+## Part 5: Connect Spotify (about 5 minutes, one time only)
 
 Spotify makes every app that shows your music get its own free "key" (called a **Client ID**). Here's how to make yours.
 

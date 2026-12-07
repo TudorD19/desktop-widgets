@@ -6,6 +6,7 @@ const fs = require('fs');
 const { pathToFileURL } = require('url');
 const store = require('./store');
 const spotify = require('./spotify');
+const calendar = require('./calendar');
 const { pinToDesktop } = require('./desktop-pin');
 
 const SMALL = 158;
@@ -19,6 +20,7 @@ const WIDGETS = {
   battery: { title: 'Battery', size: [SMALL, SMALL] },
   photo: { title: 'Photo', size: [SMALL, SMALL], large: [MEDIUM, MEDIUM + GAP] },
   claude: { title: 'Claude Status', size: [MEDIUM, SMALL] },
+  calendar: { title: 'Calendar', size: [MEDIUM, SMALL] },
 };
 
 const windows = {}; // kind -> BrowserWindow
@@ -64,6 +66,7 @@ function defaultBounds(kind) {
     case 'battery': return { x: colX, y: top + 2 * (SMALL + GAP), width: SMALL, height: SMALL };
     case 'photo': return { x: colX + SMALL + GAP + 6, y: top + 2 * (SMALL + GAP), width: SMALL, height: SMALL };
     case 'claude': return { x: colX, y: top + 3 * (SMALL + GAP), width: MEDIUM, height: SMALL };
+    case 'calendar': return { x: colX - MEDIUM - GAP, y: top, width: MEDIUM, height: SMALL };
   }
 }
 
@@ -170,6 +173,7 @@ function publicSettings() {
     spotifyRedirectUri: spotify.REDIRECT_URI,
     photos: s.photos.filter((p) => fs.existsSync(p)).map((p) => pathToFileURL(p).href),
     photoInterval: s.photoInterval,
+    calendars: calendar.publicList(),
     startWithWindows: s.startWithWindows,
     locked: s.locked,
     widgets: Object.fromEntries(Object.entries(s.widgets).map(([k, v]) => [k, { enabled: v.enabled, large: !!v.large }])),
@@ -393,6 +397,17 @@ ipcMain.handle('update-settings', (_e, patch) => {
 ipcMain.handle('search-city', (_e, q) => searchCity(String(q || '')));
 ipcMain.handle('get-weather', () => getWeather());
 ipcMain.handle('get-claude-status', () => getClaudeStatus());
+ipcMain.handle('get-calendar', () => calendar.upcoming());
+ipcMain.handle('calendar-add', async (_e, url) => {
+  try {
+    await calendar.add(url);
+    broadcast();
+    return { ok: true, settings: publicSettings() };
+  } catch (e) {
+    return { error: e.message };
+  }
+});
+ipcMain.handle('calendar-remove', (_e, index) => { calendar.remove(Number(index)); broadcast(); return publicSettings(); });
 
 ipcMain.handle('spotify-connect', async () => {
   try {
@@ -443,7 +458,7 @@ function showWidgetMenu(kind, win) {
     });
     extra.push({ type: 'separator' });
   }
-  if (kind === 'weather' || kind === 'claude') {
+  if (kind === 'weather' || kind === 'claude' || kind === 'calendar') {
     extra.push({ label: 'Refresh now', click: () => win.webContents.send('refresh') });
     extra.push({ type: 'separator' });
   }
