@@ -3,6 +3,9 @@
 use std::time::Duration;
 
 pub fn client() -> reqwest::Client {
+    // HTTPS needs a crypto library chosen once for the whole app. (Doing it again is harmless.)
+    #[allow(deprecated)]
+    let _ = rustls::crypto::ring::default_provider().install_default();
     reqwest::Client::builder()
         .user_agent(concat!("DesktopWidgets/", env!("CARGO_PKG_VERSION"), " (+https://github.com/a-miras/desktop-widgets)"))
         .connect_timeout(Duration::from_secs(10))
@@ -48,4 +51,12 @@ pub async fn get_json(client: &reqwest::Client, url: &str, what: &str) -> Result
     }
     let bytes = read_limited(r, 8 * 1024 * 1024).await?;
     serde_json::from_slice(&bytes).map_err(|_| format!("{what} sent an answer the app couldn't read"))
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn client_builds() {
+        let _ = super::client();
+    }
 }

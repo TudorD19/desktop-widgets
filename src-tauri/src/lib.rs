@@ -176,10 +176,6 @@ fn start_spotify_polling(app: &AppHandle) {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    // HTTPS needs a crypto library chosen once for the whole app.
-    #[allow(deprecated)]
-    let _ = rustls::crypto::ring::default_provider().install_default();
-
     let app = tauri::Builder::default()
         // Only one copy of the app: opening it again just shows Settings.
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| open_settings(app)))
