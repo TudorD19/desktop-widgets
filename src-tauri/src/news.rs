@@ -66,6 +66,9 @@ pub fn normalize_url(raw: &str) -> Result<String, String> {
     if u.host_str().is_none() {
         return Err("That doesn't look like a link. Copy the whole address.".into());
     }
+    if !crate::http::is_public_url(&u) {
+        return Err("That link points to this computer or your home network, which isn't allowed.".into());
+    }
     Ok(u.to_string())
 }
 
@@ -336,6 +339,8 @@ mod tests {
         assert_eq!(normalize_url("feed://example.com/rss").unwrap(), "https://example.com/rss");
         assert!(normalize_url("ftp://example.com").is_err());
         assert!(normalize_url("javascript:alert(1)").is_err());
+        assert!(normalize_url("http://192.168.0.1/rss").is_err());
+        assert!(normalize_url("localhost:8888/callback").is_err());
     }
 
     #[test]

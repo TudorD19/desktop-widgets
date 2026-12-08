@@ -1,0 +1,24 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "widget-windows",
+  "description": "Widgets can only read what they show, be dragged, open their menu, open web links and open Settings. They can't change settings, read secrets or install anything.",
+  "windows": ["widget-*"],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "core:window:allow-start-dragging",
+    "allow-get-settings",
+    "allow-get-weather",
+    "allow-get-claude-status",
+    "allow-get-calendar",
+    "allow-get-news",
+    "allow-get-battery",
+    "allow-get-system-stats",
+    "allow-spotify-state",
+    "allow-spotify-control",
+    "allow-choose-photos",
+    "allow-open-settings",
+    "allow-open-external",
+    "allow-show-widget-menu"
+  ]
+}

@@ -48,6 +48,9 @@ pub fn normalize_url(raw: &str) -> Result<String, String> {
     if u.scheme() != "https" {
         return Err("The link should start with https://".into());
     }
+    if !crate::http::is_public_url(&u) {
+        return Err("That link points to this computer or your home network, which isn't allowed.".into());
+    }
     Ok(u.to_string())
 }
 
@@ -186,5 +189,6 @@ mod tests {
         assert_eq!(normalize_url("webcal://example.com/a.ics").unwrap(), "https://example.com/a.ics");
         assert!(normalize_url("http://example.com/a.ics").is_err());
         assert!(normalize_url("not a link").is_err());
+        assert!(normalize_url("https://127.0.0.1/a.ics").is_err());
     }
 }

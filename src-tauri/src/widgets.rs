@@ -170,6 +170,7 @@ pub fn create(app: &AppHandle, kind: &str) {
         .focused(false)
         .visible(false)
         .additional_browser_args(crate::BROWSER_ARGS)
+        .on_navigation(crate::is_app_url)
         .build();
     let win = match built {
         Ok(w) => w,

@@ -32,6 +32,17 @@ const AUTOSTART_ARG: &str = "--autostart";
 /// Settings for Windows' web engine (WebView2), used by every window. All windows must use
 /// exactly the same ones. The first part is Tauri's normal setting; `--process-per-site`
 /// lets all the widgets share one web process instead of one each, which saves a lot of memory.
+/// Pages may only ever show the app's own files. Any attempt to load another page
+/// (a link, a redirect, a dropped file) is blocked; web links open in your normal browser
+/// through `open_external` instead.
+pub fn is_app_url(url: &url::Url) -> bool {
+    match url.scheme() {
+        "tauri" => url.host_str() == Some("localhost"),
+        "http" | "https" => url.host_str() == Some("tauri.localhost"),
+        _ => false,
+    }
+}
+
 pub const BROWSER_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --process-per-site";
 
 pub struct AppState {
@@ -80,7 +91,7 @@ pub fn public_settings(app: &AppHandle) -> Value {
         "spotifyConnected": spotify::is_connected(&state.store),
         "spotifyRedirectUri": spotify::REDIRECT_URI,
         // Plain file paths; bridge.js turns them into links the pages can show.
-        "photos": s.photos.iter().filter(|p| std::path::Path::new(p).is_file()).collect::<Vec<_>>(),
+        "photos": s.photos.iter().filter(|p| commands::is_our_photo(&state.photos_dir, std::path::Path::new(p))).collect::<Vec<_>>(),
         "photoInterval": s.photo_interval,
         "calendars": calendar::public_list(&state.store),
         "newsPresets": presets,
@@ -114,6 +125,7 @@ pub fn open_settings(app: &AppHandle) {
         .min_inner_size(480.0, 500.0)
         .background_color(tauri::window::Color(28, 28, 30, 255))
         .additional_browser_args(BROWSER_ARGS)
+        .on_navigation(is_app_url)
         .center()
         .build();
     match built {

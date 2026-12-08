@@ -83,10 +83,16 @@ fn escape_html(s: &str) -> String {
 
 /// Reads one HTTP request and returns its path + query, e.g. "/callback?code=...".
 async fn read_request_target(stream: &mut tokio::net::TcpStream) -> Option<String> {
+    // The whole request must arrive within 10 seconds, so a program that connects and
+    // then sends nothing (or one byte at a time) can't block the sign-in.
+    tokio::time::timeout(Duration::from_secs(10), read_request_line(stream)).await.ok().flatten()
+}
+
+async fn read_request_line(stream: &mut tokio::net::TcpStream) -> Option<String> {
     let mut buf = Vec::with_capacity(2048);
     let mut chunk = [0u8; 1024];
     loop {
-        let n = tokio::time::timeout(Duration::from_secs(10), stream.read(&mut chunk)).await.ok()?.ok()?;
+        let n = stream.read(&mut chunk).await.ok()?;
         if n == 0 {
             break;
         }
@@ -98,11 +104,21 @@ async fn read_request_target(stream: &mut tokio::net::TcpStream) -> Option<Strin
     let text = String::from_utf8_lossy(&buf);
     let first = text.lines().next()?;
     let mut parts = first.split_whitespace();
-    let method = parts.next()?;
-    if method != "GET" {
+    if parts.next()? != "GET" {
         return None;
     }
-    parts.next().map(str::to_string)
+    let target = parts.next()?;
+    // Only "/path?query" forms; nothing that could change which host the URL points to.
+    target.starts_with('/').then(|| target.to_string())
+}
+
+/// Only plain https image links, with no characters that could break out of the
+/// widget's CSS `url("...")`.
+fn safe_image_url(u: &str) -> Option<String> {
+    let ok = u.starts_with("https://")
+        && u.len() < 2048
+        && !u.chars().any(|c| c.is_whitespace() || c.is_control() || matches!(c, '"' | '\'' | '(' | ')' | '\\' | '<' | '>'));
+    ok.then(|| u.to_string())
 }
 
 impl Spotify {
@@ -349,7 +365,7 @@ pub fn now_playing_from(status: u16, j: &Value) -> Value {
         "title": item["name"].as_str().unwrap_or(""),
         "artist": artist,
         "album": item["album"]["name"].as_str().unwrap_or(""),
-        "art": images.and_then(|i| i.first()).and_then(|i| i["url"].as_str()).filter(|u| u.starts_with("https://")),
+        "art": images.and_then(|i| i.first()).and_then(|i| i["url"].as_str()).and_then(safe_image_url),
         "progressMs": j["progress_ms"].as_i64().unwrap_or(0),
         "durationMs": item["duration_ms"].as_i64().unwrap_or(0),
         "device": j["device"]["name"].as_str().unwrap_or(""),
@@ -377,6 +393,9 @@ mod tests {
         assert_eq!(now_playing_from(204, &Value::Null)["idle"], true);
         assert!(now_playing_from(403, &Value::Null)["error"].is_string());
         assert_eq!(now_playing_from(0, &Value::Null)["connected"], false);
+        assert!(safe_image_url("https://i.scdn.co/image/ab67").is_some());
+        assert!(safe_image_url("https://x/\"); background:url(http://evil)").is_none());
+        assert!(safe_image_url("http://i.scdn.co/x").is_none());
     }
 
     #[test]

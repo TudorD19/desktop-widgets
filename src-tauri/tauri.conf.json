@@ -16,8 +16,13 @@
         "img-src": "'self' asset: http://asset.localhost https: data:",
         "style-src": "'self' 'unsafe-inline'",
         "script-src": "'self'",
-        "connect-src": "ipc: http://ipc.localhost"
+        "connect-src": "ipc: http://ipc.localhost",
+        "object-src": "'none'",
+        "frame-src": "'none'",
+        "base-uri": "'none'",
+        "form-action": "'none'"
       },
+      "freezePrototype": true,
       "assetProtocol": {
         "enable": true,
         "scope": ["$APPDATA/photos/**"]

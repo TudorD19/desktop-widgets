@@ -13,6 +13,11 @@ use tauri_plugin_dialog::DialogExt;
 
 type Res<T> = Result<T, String>;
 
+/// Cuts text that pages send to a sensible length.
+fn short(s: &str, max: usize) -> String {
+    s.trim().chars().take(max).collect()
+}
+
 #[tauri::command]
 pub async fn get_settings(app: AppHandle) -> Value {
     public_settings(&app)
@@ -32,8 +37,13 @@ pub async fn update_settings(app: AppHandle, state: State<'_, AppState>, patch: 
         if let Some(c) = p.get("city") {
             if c.is_null() {
                 s.city = None;
-            } else if let Ok(city) = serde_json::from_value::<City>(c.clone()) {
-                if city.latitude.is_finite() && city.longitude.is_finite() {
+            } else if let Ok(mut city) = serde_json::from_value::<City>(c.clone()) {
+                let lat_ok = city.latitude.is_finite() && city.latitude.abs() <= 90.0;
+                let lon_ok = city.longitude.is_finite() && city.longitude.abs() <= 180.0;
+                if lat_ok && lon_ok && !city.name.trim().is_empty() {
+                    city.name = short(&city.name, 80);
+                    city.region = short(&city.region, 120);
+                    city.timezone = city.timezone.filter(|t| t.parse::<chrono_tz::Tz>().is_ok());
                     s.city = Some(city);
                 }
             }
@@ -63,6 +73,9 @@ pub async fn update_settings(app: AppHandle, state: State<'_, AppState>, patch: 
         if let Some(list) = p.get("clockCities") {
             if let Ok(mut cities) = serde_json::from_value::<Vec<ClockCity>>(list.clone()) {
                 cities.retain(|c| c.timezone.parse::<chrono_tz::Tz>().is_ok() && !c.name.trim().is_empty());
+                for c in cities.iter_mut() {
+                    c.name = short(&c.name, 60);
+                }
                 cities.truncate(crate::MAX_CLOCK_CITIES);
                 s.clock_cities = cities;
             }
@@ -234,10 +247,20 @@ pub async fn spotify_control(app: AppHandle, state: State<'_, AppState>, action:
 
 const PHOTO_TYPES: [&str; 7] = ["jpg", "jpeg", "png", "gif", "webp", "bmp", "avif"];
 
+/// True only for a file directly inside the app's own photos folder. (Checked on the real,
+/// resolved path, so a tampered settings file can't trick the app into deleting other files
+/// with tricks like "photos\..\..\Documents\file".)
+pub fn is_our_photo(photos_dir: &std::path::Path, p: &std::path::Path) -> bool {
+    match (p.canonicalize(), photos_dir.canonicalize()) {
+        (Ok(file), Ok(dir)) => file.parent() == Some(dir.as_path()) && file.is_file(),
+        _ => false,
+    }
+}
+
 fn clear_photo_files(state: &AppState) {
     for old in state.store.get().photos.iter() {
         let p = std::path::Path::new(old);
-        if p.starts_with(&state.photos_dir) {
+        if is_our_photo(&state.photos_dir, p) {
             let _ = std::fs::remove_file(p);
         }
     }
