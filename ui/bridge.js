@@ -57,6 +57,10 @@
     saveTodos: (todos) => invoke('save_todos', { todos }),
     getSunAir: () => invoke('get_sun_air'),
     getRates: () => invoke('get_rates'),
+    getNotion: () => invoke('get_notion'),
+    notionSetDone: (id, done) => invoke('notion_set_done', { id, done }),
+    notionConnect: (token, link) => invoke('notion_connect', { token, link }).then((r) => (r.settings && fix(r.settings), r)),
+    notionDisconnect: () => invoke('notion_disconnect').then(fix),
 
     checkUpdate: () => invoke('check_update'),
     installUpdate: () => invoke('install_update'),

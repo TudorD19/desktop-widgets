@@ -1,7 +1,7 @@
 {
   "name": "desktop-widgets",
   "productName": "Desktop Widgets",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Mac-style desktop widgets for Windows, built with Tauri and Rust.",
   "license": "MIT",
   "private": true,

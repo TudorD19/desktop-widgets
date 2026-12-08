@@ -18,12 +18,15 @@ Mac-style widgets that sit right on your desktop wallpaper, behind your other wi
 - ⏳ **Countdown** *(new in 2.0)*: days until a birthday, trip or exam (up to 3)
 - 🌅 **Sun & Air** *(new in 2.0)*: sunrise, sunset, UV index and air quality for your city
 - 💱 **Currency** *(new in 2.0)*: converts any amount into up to 3 currencies, with daily European Central Bank rates
+- 🗒️ **Notion** *(new in 2.0.1)*: the open tasks from one of your Notion databases, soonest due first. Tick one off and it's marked done in Notion too
 
-The seven newest widgets start switched off. Turn on the ones you want in **Settings → Widgets**.
+The eight newest widgets start switched off. Turn on the ones you want in **Settings → Widgets**.
 
 ![All 16 widgets](docs/all-widgets-preview.png)
 
 ![Notes, To-Do, Timer, Month, Countdown, Sun & Air and Currency](docs/more-widgets-preview.png)
+
+![Notion widget, normal and large](docs/notion-preview.png)
 
 ![The original widgets](docs/widgets-preview.png)
 
@@ -152,6 +155,18 @@ Your notes and to-dos are stored **encrypted** on your computer and only their o
 - **Sun & Air:** uses the city you picked for the weather. It shows sunrise and sunset, how much daylight is left, the UV index (put on sunscreen at 3 or more) and the air quality (US AQI: 0–50 is good, above 100 is unhealthy for sensitive people).
 - **Currency:** in **Settings → Currency**, pick what to convert from and up to 3 currencies to convert into. On the widget, click the amount and type any number. Rates come from the European Central Bank and change once each working day, so it's great for travel and shopping, not for trading.
 
+## Part 10: Show a Notion task list (about 3 minutes, one time only)
+
+1. Go to **https://www.notion.so/my-integrations** (Settings → Notion has a link) and click **New integration**. Give it a name like `Desktop Widgets`, pick your workspace, and click **Save**.
+2. Copy the **Internal Integration Secret** (it starts with `ntn_`).
+3. In Notion, open your task database as a full page. Click **•••** at the top right → **Connections** → find your integration and add it. (This lets the widget see that one database and nothing else.)
+4. Click **Share** → **Copy link**.
+5. In the app's **Settings → Notion**, paste the secret and the link, and click **Connect**. Then turn on the **Notion** widget.
+
+The widget shows items that aren't done yet, with due dates first (it uses the first Date column it finds). To tick items off, the database needs a **checkbox** column (like "Done") or a **Status** column. Click a task's name to open it in Notion. It refreshes every 5 minutes, or right-click → **Refresh now**.
+
+The secret is stored encrypted on your computer and is only ever sent to Notion. To stop sharing, click **Disconnect** in Settings, or remove the integration at notion.so/my-integrations.
+
 ## Moving widgets around and other options
 
 - **Move a widget:** click and drag it anywhere.
@@ -174,8 +189,8 @@ Your notes and to-dos are stored **encrypted** on your computer and only their o
 ## Your data and privacy
 
 - Everything you set up is stored only on your computer, in `%APPDATA%\com.desktopwidgets.app` (paste that into the File Explorer address bar to open it). `settings.json` has your settings; the `photos` folder has copies of the pictures you chose.
-- The private things (calendar links, Spotify sign-in, notes, to-dos) are **encrypted with Windows' own protection (DPAPI)**. Only your Windows account on this computer can read them; a copy of the file on another computer is just scrambled text.
-- There are no accounts, ads, tracking or analytics. The app only talks to the services that power the widgets: Open-Meteo (weather, sun, air), Google/your calendar, Spotify, your news sites, the Claude status page, Frankfurter (exchange rates) and GitHub (updates).
+- The private things (calendar links, Spotify and Notion sign-ins, notes, to-dos) are **encrypted with Windows' own protection (DPAPI)**. Only your Windows account on this computer can read them; a copy of the file on another computer is just scrambled text.
+- There are no accounts, ads, tracking or analytics. The app only talks to the services that power the widgets: Open-Meteo (weather, sun, air), Google/your calendar, Spotify, Notion, your news sites, the Claude status page, Frankfurter (exchange rates) and GitHub (updates).
 - Widgets can't open web pages inside themselves, can't reach devices on your home network, and each widget can only use the features it needs.
 
 ## Quitting or uninstalling
@@ -209,7 +224,7 @@ Publishing a new version for everyone? See **[RELEASING.md](RELEASING.md)**.
 - `src-tauri/src/` is the Rust side:
   - `lib.rs` starts the app; `widgets.rs` makes the widget windows and their right-click menu; `tray.rs` is the tray icon.
   - `desktop.rs` puts the widgets on the desktop layer, behind your other windows.
-  - `spotify.rs` (Spotify sign-in with PKCE, so no secret is stored), `calendar.rs` + `ics.rs` (reads calendars and repeating events), `news.rs`, `services.rs` (weather and Claude status), `system.rs` (battery, CPU, memory), `extras.rs` (notes, to-dos, countdowns, sun & air, currency).
+  - `spotify.rs` (Spotify sign-in with PKCE, so no secret is stored), `calendar.rs` + `ics.rs` (reads calendars and repeating events), `news.rs`, `services.rs` (weather and Claude status), `system.rs` (battery, CPU, memory), `extras.rs` (notes, to-dos, countdowns, sun & air, currency), `notion.rs` (Notion tasks).
   - `http.rs` makes every web request: secure connections only to public internet addresses, with size limits.
   - `store.rs` saves settings; `secret.rs` encrypts your calendar links and Spotify sign-in with Windows' own protection (DPAPI); `migrate.rs` imports settings from version 1.
   - `updater.rs` checks GitHub for new versions. Updates are signed, so the app only installs updates made with this project's private key.

@@ -29,6 +29,7 @@ function render(next) {
   renderClock();
   renderCountdowns();
   renderCurrency();
+  renderNotion();
   renderUpdate();
   $('calList').innerHTML = '';
   s.calendars.forEach((c, i) => {
@@ -183,6 +184,35 @@ $('curBase').onchange = (e) => update({ currencyBase: e.target.value });
 document.querySelectorAll('.curT').forEach((sel) => {
   sel.onchange = () => update({ currencyTargets: [...document.querySelectorAll('.curT')].map((x) => x.value).filter(Boolean) });
 });
+
+// Notion
+function noMsg(text, kind = '') {
+  $('noMsg').textContent = text;
+  $('noMsg').className = 'msg ' + kind;
+}
+function renderNotion() {
+  $('noStatus').textContent = s.notionConnected ? '✅ Connected' : 'Not connected';
+  $('noSetup').classList.toggle('hidden', !!s.notionConnected);
+  $('noConnected').classList.toggle('hidden', !s.notionConnected);
+  $('noName').textContent = s.notionTitle ? `Showing “${s.notionTitle}”` : '';
+}
+$('noHelp').onclick = (e) => { e.preventDefault(); api.openExternal('https://www.notion.so/my-integrations'); };
+async function connectNotion() {
+  const token = $('noToken').value.trim();
+  const link = $('noLink').value.trim();
+  if (!token) return noMsg('Paste the integration secret first.', 'err');
+  if (!link) return noMsg('Paste the link to your database.', 'err');
+  noMsg('Checking with Notion…');
+  const r = await api.notionConnect(token, link);
+  if (r.error) return noMsg(r.error, 'err');
+  $('noToken').value = '';
+  $('noLink').value = '';
+  noMsg('Notion is connected! Turn on the Notion widget above if it isn\'t showing. 🎉', 'ok');
+  render(r.settings);
+}
+$('noConnect').onclick = connectNotion;
+$('noLink').onkeydown = (e) => { if (e.key === 'Enter') connectNotion(); };
+$('noDisconnect').onclick = async () => { render(await api.notionDisconnect()); noMsg(''); };
 
 // Updates
 function renderUpdate() {

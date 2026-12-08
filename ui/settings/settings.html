@@ -31,6 +31,7 @@
         <label class="row"><span>⏳ Countdown</span><input type="checkbox" data-widget="countdown"></label>
         <label class="row"><span>🌅 Sun &amp; Air</span><input type="checkbox" data-widget="sunair"></label>
         <label class="row"><span>💱 Currency</span><input type="checkbox" data-widget="currency"></label>
+        <label class="row"><span>🗒️ Notion</span><input type="checkbox" data-widget="notion"></label>
       </div>
       <label class="row"><span>Lock widget positions</span><input type="checkbox" id="locked"></label>
       <label class="row"><span>Start with Windows</span><input type="checkbox" id="startWithWindows"></label>
@@ -135,6 +136,27 @@
       <div class="row"><span>Convert from</span><select id="curBase"></select></div>
       <div class="row stack"><span>Into <small class="muted">(up to 3)</small></span><div class="inline"><select class="curT"></select><select class="curT"></select><select class="curT"></select></div></div>
       <div class="row"><small class="muted">Rates are from the European Central Bank and update once each working day. Sun &amp; Air uses the city you picked under Weather.</small></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Notion</h2>
+    <div class="card">
+      <div class="row"><span>Status</span><strong id="noStatus">Not connected</strong></div>
+      <div class="row stack" id="noSetup">
+        <span>Show a Notion task list <a href="#" id="noHelp">(open Notion integrations)</a></span>
+        <small class="muted">1. At notion.so/my-integrations click <b>New integration</b>, give it a name, pick your workspace, Save, and copy the <b>Internal Integration Secret</b>.<br>
+          2. In Notion, open your task database as a full page, click <b>•••</b> (top right) → <b>Connections</b> → add your integration.<br>
+          3. Click <b>Share</b> → <b>Copy link</b>, then paste both below.</small>
+        <input type="password" id="noToken" placeholder="Integration secret (starts with ntn_)" spellcheck="false" autocomplete="off">
+        <div class="inline">
+          <input type="text" id="noLink" placeholder="Link to your Notion database" spellcheck="false">
+          <button class="primary" id="noConnect">Connect</button>
+        </div>
+        <small class="muted">The secret is saved encrypted on this computer and only sent to Notion.</small>
+      </div>
+      <div class="row hidden" id="noConnected"><span id="noName"></span><button id="noDisconnect">Disconnect</button></div>
+      <div id="noMsg" class="msg"></div>
     </div>
   </section>
 

@@ -27,6 +27,8 @@
     "allow-get-todos",
     "allow-save-todos",
     "allow-get-sun-air",
-    "allow-get-rates"
+    "allow-get-rates",
+    "allow-get-notion",
+    "allow-notion-set-done"
   ]
 }

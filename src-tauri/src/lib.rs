@@ -9,6 +9,7 @@ mod http;
 mod ics;
 mod migrate;
 mod news;
+mod notion;
 mod secret;
 mod services;
 mod spotify;
@@ -52,6 +53,7 @@ pub struct AppState {
     pub spotify: spotify::Spotify,
     pub calendars: calendar::Calendars,
     pub news: news::News,
+    pub notion: notion::Notion,
     pub sampler: Mutex<Option<system::Sampler>>,
     pub update: updater::UpdateState,
     pub photos_dir: PathBuf,
@@ -101,6 +103,8 @@ pub fn public_settings(app: &AppHandle) -> Value {
         "clockCities": s.clock_cities,
         "clock24h": s.clock24h,
         "countdowns": s.countdowns,
+        "notionConnected": notion::is_connected(&state.store),
+        "notionTitle": notion::title(&state.store),
         "currencyBase": s.currency_base,
         "currencyTargets": s.currency_targets,
         "currencies": extras::CURRENCIES.iter().map(|(c, n)| json!({ "code": c, "name": n })).collect::<Vec<_>>(),
@@ -240,6 +244,7 @@ pub fn run() {
                 spotify: spotify::Spotify::default(),
                 calendars: calendar::Calendars::default(),
                 news: news::News::default(),
+                notion: notion::Notion::default(),
                 sampler: Mutex::new(None),
                 update: updater::UpdateState::default(),
                 photos_dir,
@@ -334,6 +339,10 @@ pub fn run() {
             commands::save_todos,
             commands::get_sun_air,
             commands::get_rates,
+            commands::get_notion,
+            commands::notion_set_done,
+            commands::notion_connect,
+            commands::notion_disconnect,
             commands::check_update,
             commands::install_update,
         ])

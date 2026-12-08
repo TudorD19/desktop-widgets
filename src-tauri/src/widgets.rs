@@ -20,7 +20,7 @@ pub struct Spec {
     pub refreshable: bool,
 }
 
-pub const SPECS: [Spec; 16] = [
+pub const SPECS: [Spec; 17] = [
     Spec { kind: "spotify", title: "Spotify", size: (MEDIUM, SMALL), large: None, refreshable: false },
     Spec { kind: "weather", title: "Weather", size: (MEDIUM, SMALL), large: None, refreshable: true },
     Spec { kind: "battery", title: "Battery", size: (SMALL, SMALL), large: None, refreshable: false },
@@ -37,6 +37,7 @@ pub const SPECS: [Spec; 16] = [
     Spec { kind: "countdown", title: "Countdown", size: (SMALL, SMALL), large: None, refreshable: false },
     Spec { kind: "sunair", title: "Sun & Air", size: (MEDIUM, SMALL), large: None, refreshable: true },
     Spec { kind: "currency", title: "Currency", size: (MEDIUM, SMALL), large: None, refreshable: true },
+    Spec { kind: "notion", title: "Notion", size: (MEDIUM, SMALL), large: Some((MEDIUM, MEDIUM + GAP)), refreshable: true },
 ];
 
 pub fn spec(kind: &str) -> Option<&'static Spec> {
@@ -139,6 +140,7 @@ fn default_pos(app: &AppHandle, kind: &str, large: bool) -> Pos {
         "timer" => (col4, row(0.0)),
         "month" => (col4 + half, row(0.0)),
         "countdown" => (col4, row(1.0)),
+        "notion" => (col4, row(2.0)),
         _ => (col4 + half, row(1.0)),
     };
     let (w, h) = size_for(kind, large);
