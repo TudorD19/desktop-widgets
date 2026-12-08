@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>World Clock</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  .widget { background: #1c1c20; }
+  .content { position: absolute; inset: 0; display: flex; align-items: center; gap: 14px; padding: 14px 16px; }
+  .face { width: 126px; height: 126px; flex: none; }
+  .face .dial { fill: #f2f2f7; }
+  .face .tick { stroke: #1c1c1e; stroke-linecap: round; }
+  .face .num { fill: #1c1c1e; font-size: 11px; font-weight: 600; text-anchor: middle; dominant-baseline: central; font-family: inherit; }
+  .face .hand { stroke: #1c1c1e; stroke-linecap: round; }
+  .face .sec { stroke: #ff9f0a; stroke-width: 1.4; stroke-linecap: round; }
+  .face .cap { fill: #ff9f0a; }
+  .side { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 7px; }
+  .big { font-size: 30px; font-weight: 300; font-variant-numeric: tabular-nums; letter-spacing: -.5px; line-height: 1.1; }
+  .date { font-size: 12.5px; font-weight: 600; }
+  .city { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+  .city .who { flex: 1; min-width: 0; }
+  .city .name { font-size: 13px; font-weight: 600; }
+  .city .diff { font-size: 10.5px; }
+  .city .time { font-size: 17px; font-weight: 400; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .hintline { font-size: 10.5px; }
+</style>
+</head>
+<body data-kind="clock">
+  <div class="widget">
+    <div class="content">
+      <svg class="face" viewBox="0 0 100 100" id="face">
+        <circle class="dial" cx="50" cy="50" r="49"/>
+        <g id="ticks"></g>
+        <line class="hand" id="hour" x1="50" y1="50" x2="50" y2="27" stroke-width="3.2"/>
+        <line class="hand" id="minute" x1="50" y1="50" x2="50" y2="14" stroke-width="2.2"/>
+        <line class="sec" id="second" x1="50" y1="58" x2="50" y2="10"/>
+        <circle class="cap" cx="50" cy="50" r="2.4"/>
+      </svg>
+      <div class="side" id="side"></div>
+    </div>
+  </div>
+  <script src="../bridge.js"></script>
+  <script src="common.js"></script>
+  <script src="clock.js"></script>
+</body>
+</html>

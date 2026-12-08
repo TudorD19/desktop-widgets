@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Month</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  .widget { background: #1c1c20; }
+  .content { position: absolute; inset: 0; padding: 11px 10px 8px; display: flex; flex-direction: column; }
+  .mon { font-size: 11px; font-weight: 700; color: #ff453a; letter-spacing: .4px; text-transform: uppercase; padding-left: 4px; margin-bottom: 4px; }
+  .grid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 1px; text-align: center; font-variant-numeric: tabular-nums; }
+  .dow { font-size: 8.5px; font-weight: 700; color: rgba(255,255,255,.45); height: 13px; }
+  .d { font-size: 10px; font-weight: 600; height: 17px; line-height: 17px; }
+  .d.weekend { color: rgba(255,255,255,.55); }
+  .d.other { color: rgba(255,255,255,.2); }
+  .d.today span { display: inline-block; width: 17px; height: 17px; border-radius: 50%; background: #ff453a; color: #fff; }
+  .six .d { height: 15px; line-height: 15px; }
+  .six .d.today span { width: 15px; height: 15px; }
+</style>
+</head>
+<body data-kind="month">
+  <div class="widget">
+    <div class="content">
+      <div class="mon" id="mon"></div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </div>
+  <script src="../bridge.js"></script>
+  <script src="common.js"></script>
+  <script src="month.js"></script>
+</body>
+</html>

@@ -1,0 +1,174 @@
+# Runs on every pull request and push: tests the Rust code and builds a test installer
+# on a real Windows computer (GitHub's). The installer is attached to the run as
+# "Desktop-Widgets-test-installer" so you can try it before releasing.
+name: Build and test
+
+on:
+  pull_request:
+  push:
+    branches: [main, tauri-v2]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master
+        with:
+          toolchain: stable
+
+      - uses: swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          workspaces: src-tauri -> target
+
+      - name: Install the Tauri command line tool
+        run: npm ci
+
+      - name: Run the tests
+        run: cargo test --locked --manifest-path src-tauri/Cargo.toml
+
+      - name: Check the news feeds, weather and status page still work (needs internet)
+        continue-on-error: true
+        run: cargo test --locked --manifest-path src-tauri/Cargo.toml -- --ignored
+
+      - name: Build a test installer (not signed for updates)
+        shell: bash
+        run: npm run tauri -- build --ci --config '{"bundle":{"createUpdaterArtifacts":false}}'
+
+      - name: Smoke test (install it, start it, check it keeps running, take a screenshot)
+        shell: pwsh
+        run: |
+          $installer = Get-ChildItem src-tauri/target/release/bundle/nsis/*.exe | Select-Object -First 1
+          Write-Host "Installer: $($installer.Name), $([math]::Round($installer.Length / 1MB, 2)) MB"
+          Start-Process $installer.FullName -ArgumentList '/S' -Wait
+          $app = Get-ChildItem "$env:LOCALAPPDATA" -Recurse -Filter "Desktop Widgets.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $app) { throw "The installer did not install Desktop Widgets.exe" }
+          Write-Host "Installed to $($app.FullName)"
+          $p = Get-Process -Name "Desktop Widgets" -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $p) { $p = Start-Process $app.FullName -PassThru }
+          Start-Sleep -Seconds 30
+          $p.Refresh()
+          if ($p.HasExited) { throw "The app closed by itself (exit code $($p.ExitCode))" }
+
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          $g = [System.Drawing.Graphics]::FromImage($bmp)
+          $g.CopyFromScreen($b.Left, $b.Top, 0, 0, $bmp.Size)
+          New-Item -ItemType Directory -Force smoke | Out-Null
+          $bmp.Save("$PWD\smoke\screenshot.png")
+
+          $settings = "$env:APPDATA\com.desktopwidgets.app\settings.json"
+          if (-not (Test-Path $settings)) { throw "settings.json was not created" }
+          Copy-Item $settings smoke\settings.json
+          Get-Content $settings
+
+          # List the app's windows: each widget should be visible, owned by the desktop ("Progman"),
+          # and a tool window (so it's hidden from Alt+Tab).
+          Add-Type @"
+          using System; using System.Text; using System.Runtime.InteropServices; using System.Collections.Generic;
+          public static class Win {
+            public delegate bool EnumProc(IntPtr h, IntPtr l);
+            [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc f, IntPtr l);
+            [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+            [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+            [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+            [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+            [DllImport("user32.dll")] public static extern IntPtr GetWindow(IntPtr h, uint cmd);
+            [DllImport("user32.dll")] public static extern long GetWindowLongPtrW(IntPtr h, int i);
+            [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L, T, R, B; }
+            [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+            public static List<string> List(uint pid) {
+              var res = new List<string>();
+              EnumWindows((h, l) => {
+                uint p; GetWindowThreadProcessId(h, out p);
+                if (p != pid) return true;
+                var t = new StringBuilder(256); GetWindowText(h, t, 256);
+                if (t.Length == 0) return true;
+                RECT r; GetWindowRect(h, out r);
+                var owner = GetWindow(h, 4); var oc = new StringBuilder(256); if (owner != IntPtr.Zero) GetClassName(owner, oc, 256);
+                bool tool = (GetWindowLongPtrW(h, -20) & 0x80) != 0;
+                res.Add(String.Format("{0,-28} visible={1,-5} at=({2},{3}) size={4}x{5} owner={6} toolwindow={7}", t, IsWindowVisible(h), r.L, r.T, r.R - r.L, r.B - r.T, oc, tool));
+                return true;
+              }, IntPtr.Zero);
+              return res;
+            }
+          }
+          "@
+          $wins = [Win]::List([uint32]$p.Id)
+          $wins | Tee-Object smoke\windows.txt
+          $widgets = @($wins | Where-Object { $_ -match '^(Spotify|Weather|Battery|Photo|Claude Status|Calendar|News|World Clock|System Monitor) ' })
+          if ($widgets.Count -lt 9) { throw "Expected 9 widget windows, found $($widgets.Count)" }
+          if (@($widgets | Where-Object { $_ -match 'visible=False' }).Count -gt 0) { throw "Some widgets are not visible" }
+
+          # Memory used by the app and its web views (the whole process tree).
+          $all = Get-CimInstance Win32_Process
+          $tree = @($p.Id); $added = $true
+          while ($added) {
+            $added = $false
+            foreach ($proc in $all) {
+              if ($tree -contains $proc.ParentProcessId -and -not ($tree -contains $proc.ProcessId)) { $tree += $proc.ProcessId; $added = $true }
+            }
+          }
+          $procs = Get-Process -Id $tree -ErrorAction SilentlyContinue
+          $mb = [math]::Round((($procs | Measure-Object PrivateMemorySize64 -Sum).Sum) / 1MB, 1)
+          "Processes: $($procs.Count)  Private memory: $mb MB" | Tee-Object smoke\memory.txt
+          $procs | Sort-Object PrivateMemorySize64 -Descending | Format-Table Name, Id, @{n='MB';e={[math]::Round($_.PrivateMemorySize64/1MB,1)}} | Out-String | Tee-Object -Append smoke\memory.txt
+          Stop-Process -Id $p.Id -Force
+          Start-Sleep -Seconds 3
+
+          # Second run: switch every widget on (the newer ones start off) and give it a city.
+          $j = Get-Content $settings -Raw | ConvertFrom-Json
+          foreach ($w in $j.widgets.PSObject.Properties) { $w.Value.enabled = $true }
+          $j.city = [pscustomobject]@{ name = 'Chicago'; region = 'Illinois, United States'; latitude = 41.85; longitude = -87.65; timezone = 'America/Chicago' }
+          $j | ConvertTo-Json -Depth 10 | Set-Content $settings -Encoding utf8
+          $p = Start-Process $app.FullName -PassThru
+          Start-Sleep -Seconds 40
+          $p.Refresh()
+          if ($p.HasExited) { throw "With every widget on, the app closed by itself (exit code $($p.ExitCode))" }
+          $g.CopyFromScreen($b.Left, $b.Top, 0, 0, $bmp.Size)
+          $bmp.Save("$PWD\smoke\all-widgets.png")
+          $wins = [Win]::List([uint32]$p.Id)
+          $wins | Tee-Object smoke\windows-all.txt
+          $widgets = @($wins | Where-Object { $_ -match '^(Spotify|Weather|Battery|Photo|Claude Status|Calendar|News|World Clock|System Monitor|Notes|To-Do|Timer|Month|Countdown|Sun & Air|Currency) ' })
+          if ($widgets.Count -lt 16) { throw "Expected 16 widget windows, found $($widgets.Count)" }
+          if (@($widgets | Where-Object { $_ -match 'visible=False' }).Count -gt 0) { throw "Some widgets are not visible" }
+          $procs = Get-Process -Id $p.Id -ErrorAction SilentlyContinue
+          $all = Get-CimInstance Win32_Process
+          $tree = @($p.Id); $added = $true
+          while ($added) {
+            $added = $false
+            foreach ($proc in $all) {
+              if ($tree -contains $proc.ParentProcessId -and -not ($tree -contains $proc.ProcessId)) { $tree += $proc.ProcessId; $added = $true }
+            }
+          }
+          $procs = Get-Process -Id $tree -ErrorAction SilentlyContinue
+          $mb = [math]::Round((($procs | Measure-Object PrivateMemorySize64 -Sum).Sum) / 1MB, 1)
+          "All 16 widgets: processes: $($procs.Count)  Private memory: $mb MB" | Tee-Object -Append smoke\memory.txt
+          Stop-Process -Id $p.Id -Force
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: smoke-test
+          path: smoke/
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: Desktop-Widgets-test-installer
+          path: src-tauri/target/release/bundle/nsis/*.exe
+          if-no-files-found: error

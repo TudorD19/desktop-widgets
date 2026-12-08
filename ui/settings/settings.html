@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Desktop Widgets – Settings</title>
+<link rel="stylesheet" href="settings.css">
+</head>
+<body>
+  <header>
+    <h1>Desktop Widgets</h1>
+    <p class="muted">Your widgets live on your desktop, behind your other windows. Drag them anywhere. Right-click a widget for options. This app is also in the tray (the ^ arrow near the clock).</p>
+  </header>
+
+  <section>
+    <h2>Widgets</h2>
+    <div class="card">
+      <div class="grid2">
+        <label class="row"><span>🎵 Spotify</span><input type="checkbox" data-widget="spotify"></label>
+        <label class="row"><span>⛅ Weather</span><input type="checkbox" data-widget="weather"></label>
+        <label class="row"><span>🔋 Battery</span><input type="checkbox" data-widget="battery"></label>
+        <label class="row"><span>🖼️ Photo</span><input type="checkbox" data-widget="photo"></label>
+        <label class="row"><span>✳️ Claude Status</span><input type="checkbox" data-widget="claude"></label>
+        <label class="row"><span>📅 Calendar</span><input type="checkbox" data-widget="calendar"></label>
+        <label class="row"><span>📰 News</span><input type="checkbox" data-widget="news"></label>
+        <label class="row"><span>🕒 World Clock</span><input type="checkbox" data-widget="clock"></label>
+        <label class="row"><span>📊 System Monitor</span><input type="checkbox" data-widget="system"></label>
+        <label class="row"><span>📝 Notes</span><input type="checkbox" data-widget="notes"></label>
+        <label class="row"><span>✅ To-Do</span><input type="checkbox" data-widget="todo"></label>
+        <label class="row"><span>⏱️ Timer</span><input type="checkbox" data-widget="timer"></label>
+        <label class="row"><span>🗓️ Month</span><input type="checkbox" data-widget="month"></label>
+        <label class="row"><span>⏳ Countdown</span><input type="checkbox" data-widget="countdown"></label>
+        <label class="row"><span>🌅 Sun &amp; Air</span><input type="checkbox" data-widget="sunair"></label>
+        <label class="row"><span>💱 Currency</span><input type="checkbox" data-widget="currency"></label>
+      </div>
+      <label class="row"><span>Lock widget positions</span><input type="checkbox" id="locked"></label>
+      <label class="row"><span>Start with Windows</span><input type="checkbox" id="startWithWindows"></label>
+    </div>
+  </section>
+
+  <section>
+    <h2>Weather</h2>
+    <div class="card">
+      <div class="row"><span>Current city</span><strong id="cityName">Not set</strong></div>
+      <div class="row stack">
+        <div class="inline">
+          <input type="text" id="cityInput" placeholder="Type your city, e.g. Chicago">
+          <button id="citySearch">Search</button>
+        </div>
+        <div id="cityResults" class="results"></div>
+      </div>
+      <div class="row">
+        <span>Units</span>
+        <div class="seg">
+          <button data-units="fahrenheit">°F</button>
+          <button data-units="celsius">°C</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Calendar</h2>
+    <div class="card">
+      <div class="row stack">
+        <div id="calList" class="cal-list"></div>
+        <span>Add a Google Calendar <a href="#" id="calHelp">(where do I find this link?)</a></span>
+        <div class="inline">
+          <input type="text" id="calUrl" placeholder="Paste the &quot;Secret address in iCal format&quot;" spellcheck="false">
+          <button class="primary" id="calAdd">Add</button>
+        </div>
+        <small class="muted">Google Calendar → ⚙️ Settings → click your calendar on the left → scroll to
+          <b>Integrate calendar</b> → copy <b>Secret address in iCal format</b>. Keep this link private.
+          It's saved encrypted on this laptop only.</small>
+      </div>
+      <div id="calMsg" class="msg"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>News</h2>
+    <div class="card">
+      <div class="row stack">
+        <span>Show headlines from</span>
+        <div id="newsPresets" class="chips"></div>
+      </div>
+      <div class="row stack">
+        <div id="newsCustom" class="cal-list"></div>
+        <span>Add another news site <small class="muted">(paste its RSS or Atom feed link)</small></span>
+        <div class="inline">
+          <input type="text" id="newsUrl" placeholder="e.g. https://example.com/rss" spellcheck="false">
+          <button class="primary" id="newsAdd">Add</button>
+        </div>
+      </div>
+      <label class="row"><span>Large news widget</span><input type="checkbox" id="newsLarge"></label>
+      <div id="newsMsg" class="msg"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>World Clock</h2>
+    <div class="card">
+      <div class="row stack">
+        <div id="clockList" class="cal-list"></div>
+        <span>Add a city <small class="muted">(up to 3)</small></span>
+        <div class="inline">
+          <input type="text" id="clockInput" placeholder="Type a city, e.g. Tokyo">
+          <button id="clockSearch">Search</button>
+        </div>
+        <div id="clockResults" class="results"></div>
+      </div>
+      <label class="row"><span>24-hour time</span><input type="checkbox" id="clock24h"></label>
+    </div>
+  </section>
+
+  <section>
+    <h2>Countdown</h2>
+    <div class="card">
+      <div class="row stack">
+        <div id="cdList" class="cal-list"></div>
+        <span>Add a date <small class="muted">(up to 3)</small></span>
+        <div class="inline">
+          <input type="text" id="cdName" placeholder="What's happening? e.g. Mom's birthday" maxlength="40">
+          <input type="date" id="cdDate">
+          <button class="primary" id="cdAdd">Add</button>
+        </div>
+        <label class="inline small-check"><input type="checkbox" id="cdYearly"><span>Repeats every year (birthdays, holidays)</span></label>
+      </div>
+      <div id="cdMsg" class="msg"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Currency</h2>
+    <div class="card">
+      <div class="row"><span>Convert from</span><select id="curBase"></select></div>
+      <div class="row stack"><span>Into <small class="muted">(up to 3)</small></span><div class="inline"><select class="curT"></select><select class="curT"></select><select class="curT"></select></div></div>
+      <div class="row"><small class="muted">Rates are from the European Central Bank and update once each working day. Sun &amp; Air uses the city you picked under Weather.</small></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Spotify</h2>
+    <div class="card">
+      <div class="row"><span>Status</span><strong id="spStatus">Not connected</strong></div>
+      <div class="row stack">
+        <span>Client ID <a href="#" id="spHelp">(how do I get this?)</a></span>
+        <div class="inline">
+          <input type="text" id="clientId" placeholder="Paste your Spotify Client ID here" spellcheck="false">
+          <button id="saveClient">Save</button>
+        </div>
+        <small class="muted">When you create your Spotify app, use this exact Redirect URI:
+          <code id="redirect"></code> <button class="link" id="copyRedirect">Copy</button></small>
+      </div>
+      <div class="row">
+        <button class="primary" id="spConnect">Connect Spotify</button>
+        <button id="spDisconnect" class="hidden">Disconnect</button>
+      </div>
+      <div id="spMsg" class="msg"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Photo</h2>
+    <div class="card">
+      <div class="row stack">
+        <div id="thumbs" class="thumbs"></div>
+        <div class="inline">
+          <button class="primary" id="choosePhotos">Choose photos…</button>
+          <button id="clearPhotos">Remove all</button>
+        </div>
+        <small class="muted">Pick one photo, or pick several and they'll rotate.</small>
+      </div>
+      <label class="row"><span>Large photo widget</span><input type="checkbox" id="photoLarge"></label>
+      <div class="row">
+        <span>Change photo every</span>
+        <select id="photoInterval">
+          <option value="10">10 seconds</option>
+          <option value="15">15 seconds</option>
+          <option value="30">30 seconds</option>
+          <option value="60">1 minute</option>
+          <option value="300">5 minutes</option>
+          <option value="1800">30 minutes</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Updates</h2>
+    <div class="card">
+      <div class="row"><span>Installed version</span><strong id="version2"></strong></div>
+      <div class="row stack">
+        <span id="updStatus" class="muted">The app checks for updates by itself every few hours.</span>
+        <div class="inline">
+          <button id="updCheck">Check for updates</button>
+          <button class="primary hidden" id="updInstall">Install update</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="muted">Version <span id="version"></span> · Runs fully on your computer. No AI, no tokens.</footer>
+  <script src="../bridge.js"></script>
+  <script src="settings.js"></script>
+</body>
+</html>

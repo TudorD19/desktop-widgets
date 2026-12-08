@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Calendar</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  .widget { background: #1f1f23; }
+  .content { position: absolute; inset: 0; display: flex; padding: 14px 14px 14px 16px; gap: 14px; }
+  .date { width: 92px; flex: none; display: flex; flex-direction: column; }
+  .dow { color: #ff453a; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+  .num { font-size: 44px; font-weight: 300; line-height: 1.05; letter-spacing: -1px; }
+  .month { font-size: 12px; font-weight: 600; }
+  .count { margin-top: auto; font-size: 11px; }
+  .list { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; overflow: hidden; }
+  .group { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: rgba(255,255,255,.5); margin-top: 2px; }
+  .ev { display: flex; gap: 7px; min-width: 0; }
+  .bar { width: 3px; border-radius: 2px; flex: none; }
+  .ev-body { min-width: 0; }
+  .ev-title { font-size: 12.5px; font-weight: 600; line-height: 1.25; }
+  .ev-time { font-size: 11px; line-height: 1.25; }
+  .ev.now .ev-time { color: #30d158; }
+  .empty { margin: auto 0; font-size: 12.5px; }
+</style>
+</head>
+<body data-kind="calendar">
+  <div class="widget">
+    <div class="content">
+      <div class="date">
+        <div class="dow" id="dow"></div>
+        <div class="num" id="num"></div>
+        <div class="month muted" id="month"></div>
+        <div class="count muted" id="count"></div>
+      </div>
+      <div class="list" id="list"></div>
+    </div>
+    <div class="hint hidden" id="hint" style="background:#1f1f23">
+      <div>Add your Google Calendar in Settings to see your events here.</div>
+      <button id="hintBtn">Open Settings</button>
+    </div>
+  </div>
+  <script src="../bridge.js"></script>
+  <script src="common.js"></script>
+  <script src="calendar.js"></script>
+</body>
+</html>
