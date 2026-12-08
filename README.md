@@ -11,8 +11,21 @@ Mac-style widgets that sit right on your desktop wallpaper, behind your other wi
 - 📰 **News** *(new in 2.0)*: the latest headlines from BBC, NPR, The Guardian, The Verge and more, or any news site with an RSS feed. Click a headline to read it.
 - 🕒 **World Clock** *(new in 2.0)*: a clock face for your time, plus up to three other cities
 - 📊 **System Monitor** *(new in 2.0)*: how busy your computer is (processor, memory, disk space and internet speed)
+- 📝 **Notes** *(new in 2.0)*: a sticky note you type straight into. Saves by itself, stored encrypted
+- ✅ **To-Do** *(new in 2.0)*: a checklist. Type, press Enter, tick things off
+- ⏱️ **Timer** *(new in 2.0)*: scroll to set it, press play, it chimes when time's up
+- 🗓️ **Month** *(new in 2.0)*: this month's calendar with today circled
+- ⏳ **Countdown** *(new in 2.0)*: days until a birthday, trip or exam (up to 3)
+- 🌅 **Sun & Air** *(new in 2.0)*: sunrise, sunset, UV index and air quality for your city
+- 💱 **Currency** *(new in 2.0)*: converts any amount into up to 3 currencies, with daily European Central Bank rates
 
-![Widgets preview](docs/widgets-preview.png)
+The seven newest widgets start switched off. Turn on the ones you want in **Settings → Widgets**.
+
+![All 16 widgets](docs/all-widgets-preview.png)
+
+![Notes, To-Do, Timer, Month, Countdown, Sun & Air and Currency](docs/more-widgets-preview.png)
+
+![The original widgets](docs/widgets-preview.png)
 
 ![Claude Status widget, normal and during an incident](docs/claude-status-preview.png)
 
@@ -24,7 +37,7 @@ Mac-style widgets that sit right on your desktop wallpaper, behind your other wi
 
 **It costs nothing to run.** It's a normal Windows app. It never uses Claude or any AI, so no tokens are used, ever.
 
-**It's light.** Version 2 is built with [Tauri](https://tauri.app) and Rust instead of Electron. It uses the web engine that's already part of Windows (WebView2) instead of shipping its own copy of Chrome, so the download is about 5 MB instead of 150 MB and it uses much less memory while it runs all day.
+**It's light.** Version 2 is built with [Tauri](https://tauri.app) and Rust instead of Electron. It uses the web engine that's already part of Windows (WebView2) instead of shipping its own copy of Chrome, so the installer is about 4 MB instead of a 150 MB zip and it uses much less memory while it runs all day.
 
 ---
 
@@ -35,7 +48,7 @@ Mac-style widgets that sit right on your desktop wallpaper, behind your other wi
 3. Click **Next** → **Install** → **Finish**. You don't need to be an administrator.
 4. The widgets appear on the right side of your desktop, and a **Settings** window opens.
 
-**Updates install themselves.** A few times a day the app checks for a new version. When there is one, it asks "Install now?". Click **Install now** and it closes for a few seconds, updates, and opens again. You can also check by hand in **Settings → Updates**.
+**Updates are automatic.** See [How updates work](#how-updates-work) below.
 
 > **Coming from version 1.x (the zip file)?** Install version 2 once by hand like above (1.x can't update itself).
 > First quit the old app (right-click its tray icon → **Quit Desktop Widgets**). Then install. Version 2 copies over your
@@ -122,6 +135,23 @@ Each city shows its time, whether it's already tomorrow (or still yesterday) the
 
 Nothing to set up. It shows how much of your processor (**CPU**) and **memory** is in use, how full your main disk (usually C:) is, and your current download (↓) and upload (↑) speed. A number turns orange above 90%.
 
+## Part 8: Notes, To-Do, Timer and Month (nothing to set up)
+
+Turn them on in **Settings → Widgets**, then:
+
+- **Notes:** click inside and type. It saves by itself a moment after you stop. Right-click → **Large size** for a bigger note.
+- **To-Do:** type in the bottom line and press **Enter**. Click the circle to tick something off, hover and click **×** to delete it, or **Clear done** to remove all ticked items. Up to 30 items.
+- **Timer:** scroll your mouse wheel on the circle to set the minutes (hold **Shift** for 5 at a time), press **▶**. **+1** adds a minute, **↺** resets. It chimes and glows when time's up.
+- **Month:** shows this month with today circled. Weeks start on Sunday or Monday, following your Windows language settings.
+
+Your notes and to-dos are stored **encrypted** on your computer and only their own widget can read them. They are never sent anywhere.
+
+## Part 9: Countdown, Sun & Air and Currency (30 seconds each)
+
+- **Countdown:** in **Settings → Countdown**, type a name (like "Mom's birthday"), pick the date, and click **Add**. Tick **Repeats every year** for birthdays and holidays so it starts over after the day passes. Up to 3. The nearest one shows big.
+- **Sun & Air:** uses the city you picked for the weather. It shows sunrise and sunset, how much daylight is left, the UV index (put on sunscreen at 3 or more) and the air quality (US AQI: 0–50 is good, above 100 is unhealthy for sensitive people).
+- **Currency:** in **Settings → Currency**, pick what to convert from and up to 3 currencies to convert into. On the widget, click the amount and type any number. Rates come from the European Central Bank and change once each working day, so it's great for travel and shopping, not for trading.
+
 ## Moving widgets around and other options
 
 - **Move a widget:** click and drag it anywhere.
@@ -129,12 +159,31 @@ Nothing to set up. It shows how much of your processor (**CPU**) and **memory** 
 - **Lock widget positions** stops accidental dragging.
 - **Start with Windows** (in Settings or the tray menu) opens your widgets automatically when you log in.
 - **Reset widget positions** (tray menu) puts everything back on the right side.
+- **Show or hide widgets** from the tray menu too: right-click the tray icon → **Widgets**.
 - Widgets stay behind your normal windows and stay visible when you press **Win + D** to show the desktop.
+
+## How updates work
+
+- About 20 seconds after the app starts, and then every 6 hours, it asks GitHub whether there's a newer version.
+- If there is, a small box asks **"Install now?"**. You can also install it later from **Settings → Updates** or the tray menu (**Install update…**).
+- When you say yes, it downloads the new installer (about 4 MB), checks its **digital signature**, closes for a few seconds, installs, and opens again by itself. No clicking through the installer.
+- **Your settings, notes, to-dos, photos, calendars and Spotify sign-in are kept.** They live in a separate folder (below) that updates never touch.
+- If the signature doesn't match (for example if someone tampered with the file), the app refuses to install it.
+- Coming from 1.x (the zip version)? That one can't update itself, so install 2.0 once by hand (see Part 1).
+
+## Your data and privacy
+
+- Everything you set up is stored only on your computer, in `%APPDATA%\com.desktopwidgets.app` (paste that into the File Explorer address bar to open it). `settings.json` has your settings; the `photos` folder has copies of the pictures you chose.
+- The private things (calendar links, Spotify sign-in, notes, to-dos) are **encrypted with Windows' own protection (DPAPI)**. Only your Windows account on this computer can read them; a copy of the file on another computer is just scrambled text.
+- There are no accounts, ads, tracking or analytics. The app only talks to the services that power the widgets: Open-Meteo (weather, sun, air), Google/your calendar, Spotify, your news sites, the Claude status page, Frankfurter (exchange rates) and GitHub (updates).
+- Widgets can't open web pages inside themselves, can't reach devices on your home network, and each widget can only use the features it needs.
 
 ## Quitting or uninstalling
 
 - **Quit:** right-click the tray icon → **Quit Desktop Widgets**.
-- **Uninstall:** Windows **Settings → Apps → Installed apps**, find **Desktop Widgets**, click **⋯** → **Uninstall**. Your settings live in `%APPDATA%\com.desktopwidgets.app`; delete that folder too if you want a totally clean slate.
+- **Uninstall:** Windows **Settings → Apps → Installed apps**, find **Desktop Widgets**, click **⋯** → **Uninstall**. (On Windows 10: Settings → Apps → Desktop Widgets → Uninstall.)
+- The uninstaller has a box called **Delete the application data**. Leave it unticked to keep your settings, notes and photos in case you reinstall. Tick it for a totally clean slate (or delete the folder `%APPDATA%\com.desktopwidgets.app` yourself later).
+- If you had **Start with Windows** on, uninstalling turns it off too.
 
 ---
 
@@ -160,8 +209,9 @@ Publishing a new version for everyone? See **[RELEASING.md](RELEASING.md)**.
 - `src-tauri/src/` is the Rust side:
   - `lib.rs` starts the app; `widgets.rs` makes the widget windows and their right-click menu; `tray.rs` is the tray icon.
   - `desktop.rs` puts the widgets on the desktop layer, behind your other windows.
-  - `spotify.rs` (Spotify sign-in with PKCE, so no secret is stored), `calendar.rs` + `ics.rs` (reads calendars and repeating events), `news.rs`, `services.rs` (weather and Claude status), `system.rs` (battery, CPU, memory).
+  - `spotify.rs` (Spotify sign-in with PKCE, so no secret is stored), `calendar.rs` + `ics.rs` (reads calendars and repeating events), `news.rs`, `services.rs` (weather and Claude status), `system.rs` (battery, CPU, memory), `extras.rs` (notes, to-dos, countdowns, sun & air, currency).
+  - `http.rs` makes every web request: secure connections only to public internet addresses, with size limits.
   - `store.rs` saves settings; `secret.rs` encrypts your calendar links and Spotify sign-in with Windows' own protection (DPAPI); `migrate.rs` imports settings from version 1.
   - `updater.rs` checks GitHub for new versions. Updates are signed, so the app only installs updates made with this project's private key.
 - `.github/workflows/` builds and tests every change on a real Windows computer, and makes releases.
-- Your settings are stored in `%APPDATA%\com.desktopwidgets.app\settings.json`. Private things (calendar links, Spotify sign-in) are encrypted there and never leave your computer except to talk to Google/Spotify.
+- `src-tauri/capabilities/` lists exactly which features each window may use (widgets get one list, Settings another).
