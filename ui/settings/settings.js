@@ -30,7 +30,6 @@ function render(next) {
   renderCountdowns();
   renderCurrency();
   renderNotion();
-  renderUpdate();
   $('calList').innerHTML = '';
   s.calendars.forEach((c, i) => {
     const row = document.createElement('div');
@@ -213,26 +212,6 @@ async function connectNotion() {
 $('noConnect').onclick = connectNotion;
 $('noLink').onkeydown = (e) => { if (e.key === 'Enter') connectNotion(); };
 $('noDisconnect').onclick = async () => { render(await api.notionDisconnect()); noMsg(''); };
-
-// Updates
-function renderUpdate() {
-  const u = s.update || {};
-  let text;
-  if (u.installing) text = u.progress != null ? `Downloading the update… ${Math.round(u.progress * 100)}%` : 'Installing the update…';
-  else if (u.checking) text = 'Checking for updates…';
-  else if (u.available) text = `Version ${u.available} is available.` + (u.notes ? ' ' + u.notes.slice(0, 300) : '');
-  else if (u.error) text = u.error;
-  else if (u.lastChecked) text = `You have the newest version. (Checked ${new Date(u.lastChecked).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })})`;
-  else text = 'The app checks for updates by itself every few hours.';
-  $('updStatus').textContent = text;
-  $('updInstall').classList.toggle('hidden', !u.available || u.installing);
-  $('updCheck').disabled = !!(u.checking || u.installing);
-}
-$('updCheck').onclick = async () => { await api.checkUpdate(); render(await api.getSettings()); };
-$('updInstall').onclick = async () => {
-  const r = await api.installUpdate();
-  if (r && r.error) $('updStatus').textContent = r.error;
-};
 
 // Widgets on/off
 document.querySelectorAll('[data-widget]').forEach((el) => {

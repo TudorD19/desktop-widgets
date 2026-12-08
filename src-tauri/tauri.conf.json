@@ -25,19 +25,23 @@
       "freezePrototype": true,
       "assetProtocol": {
         "enable": true,
-        "scope": ["$APPDATA/photos/**"]
+        "scope": [
+          "$APPDATA/photos/**"
+        ]
       }
     }
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis"],
+    "targets": [
+      "nsis"
+    ],
     "publisher": "a-miras",
-    "homepage": "https://github.com/a-miras/desktop-widgets",
+    "homepage": "https://github.com/TudorD19/desktop-widgets",
     "category": "Utility",
     "shortDescription": "Mac-style desktop widgets for Windows",
     "copyright": "MIT License",
-    "createUpdaterArtifacts": true,
+    "createUpdaterArtifacts": false,
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
@@ -46,21 +50,15 @@
       "icons/icon.ico"
     ],
     "windows": {
-      "webviewInstallMode": { "type": "downloadBootstrapper", "silent": true },
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper",
+        "silent": true
+      },
       "nsis": {
         "installMode": "currentUser",
         "installerIcon": "icons/icon.ico",
         "displayLanguageSelector": false
       }
-    }
-  },
-  "plugins": {
-    "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDEzMTlFRUY2Mjg4QUY4RTkKUldUcCtJb285dTRaRTVNNnFxN0NTUmRTZnpkc2tOWTgrTi9LRTJpMmE4YUdyandoTHB0ODczTzUK",
-      "endpoints": [
-        "https://github.com/a-miras/desktop-widgets/releases/latest/download/latest.json"
-      ],
-      "windows": { "installMode": "passive" }
     }
   }
 }

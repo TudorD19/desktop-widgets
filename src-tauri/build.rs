@@ -25,8 +25,7 @@ const COMMANDS: &[&str] = &[
     "show_widget_menu",
     "get_battery",
     "get_system_stats",
-    "get_notes","save_notes","get_todos","save_todos","get_sun_air","get_rates","get_notion","notion_set_done","notion_connect","notion_disconnect","check_update",
-    "install_update",
+    "get_notes","save_notes","get_todos","save_todos","get_sun_air","get_rates","get_notion","notion_set_done","notion_connect","notion_disconnect",
 ];
 
 fn main() {

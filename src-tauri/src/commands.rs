@@ -457,16 +457,3 @@ pub async fn notion_disconnect(app: AppHandle, state: State<'_, AppState>) -> Re
     let _ = app.emit("refresh", "notion");
     Ok(public_settings(&app))
 }
-
-#[tauri::command]
-pub async fn check_update(app: AppHandle) -> Value {
-    serde_json::to_value(crate::updater::check(&app).await).unwrap_or(Value::Null)
-}
-
-#[tauri::command]
-pub async fn install_update(app: AppHandle) -> Value {
-    match crate::updater::install(&app).await {
-        Ok(()) => json!({ "ok": true }),
-        Err(e) => json!({ "error": e }),
-    }
-}

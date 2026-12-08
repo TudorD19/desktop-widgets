@@ -16,7 +16,6 @@ mod spotify;
 mod store;
 mod system;
 mod tray;
-mod updater;
 mod widgets;
 
 use serde_json::{json, Value};
@@ -55,7 +54,6 @@ pub struct AppState {
     pub news: news::News,
     pub notion: notion::Notion,
     pub sampler: Mutex<Option<system::Sampler>>,
-    pub update: updater::UpdateState,
     pub photos_dir: PathBuf,
     /// True once "Quit" was clicked, so closing windows doesn't bring them back.
     pub quitting: AtomicBool,
@@ -112,7 +110,6 @@ pub fn public_settings(app: &AppHandle) -> Value {
         "locked": s.locked,
         "widgets": widgets,
         "version": app.package_info().version.to_string(),
-        "update": updater::status(app),
     })
 }
 
@@ -209,7 +206,6 @@ pub fn run() {
         .plugin(tauri_plugin_autostart::Builder::new().args([AUTOSTART_ARG]).app_name("Desktop Widgets").build())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
-        .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             let handle = app.handle().clone();
             let data_dir = app.path().app_data_dir()?;
@@ -246,7 +242,6 @@ pub fn run() {
                 news: news::News::default(),
                 notion: notion::Notion::default(),
                 sampler: Mutex::new(None),
-                update: updater::UpdateState::default(),
                 photos_dir,
                 quitting: AtomicBool::new(false),
                 closing: Mutex::new(HashSet::new()),
@@ -262,7 +257,6 @@ pub fn run() {
             }
             start_spotify_polling(&handle);
             apply_autostart(&handle);
-            updater::start_background_checks(&handle);
 
             // Every 20 seconds, move back widgets that ended up off-screen (monitor unplugged).
             let h = handle.clone();
@@ -343,8 +337,6 @@ pub fn run() {
             commands::notion_set_done,
             commands::notion_connect,
             commands::notion_disconnect,
-            commands::check_update,
-            commands::install_update,
         ])
         .build(tauri::generate_context!())
         .expect("error while starting Desktop Widgets");

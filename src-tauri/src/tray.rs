@@ -21,7 +21,7 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
                 .build(app)?,
         );
     }
-    let mut m = MenuBuilder::new(app)
+    let m = MenuBuilder::new(app)
         .item(&MenuItemBuilder::with_id("settings", "Settings…").build(app)?)
         .separator()
         .item(&sub.build()?)
@@ -29,9 +29,6 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         .item(&CheckMenuItemBuilder::with_id("lock", "Lock widget positions").checked(s.locked).build(app)?)
         .item(&CheckMenuItemBuilder::with_id("autostart", "Start with Windows").checked(s.start_with_windows).build(app)?)
         .item(&MenuItemBuilder::with_id("reset", "Reset widget positions").build(app)?);
-    if let Some(v) = crate::updater::available_version(app) {
-        m = m.separator().item(&MenuItemBuilder::with_id("update", format!("Install update (version {v})…")).build(app)?);
-    }
     m.separator().item(&MenuItemBuilder::with_id("quit", "Quit Desktop Widgets").build(app)?).build()
 }
 

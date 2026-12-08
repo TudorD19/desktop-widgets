@@ -384,14 +384,6 @@ pub fn on_menu(app: &AppHandle, id: &str) {
             broadcast(app);
         }
         "reset" => reset_positions(app),
-        "update" => {
-            let h = app.clone();
-            tauri::async_runtime::spawn(async move {
-                if let Err(e) = crate::updater::install(&h).await {
-                    crate::updater::show_error(&h, &e);
-                }
-            });
-        }
         "photos" => {
             let h = app.clone();
             tauri::async_runtime::spawn(async move {
@@ -459,7 +451,11 @@ mod tests {
         for private in ["get-notes", "save-notes", "get-todos", "save-todos"] {
             assert!(!settings.contains(private), "Settings must not reach {private}");
         }
-        assert!(!widgets.contains("update-settings") && !widgets.contains("install-update"));
+        assert!(!widgets.contains("update-settings"));
+        // This fork never updates itself: no updater commands, plugin or download address.
+        let conf = read("tauri.conf.json");
+        let cargo = read("Cargo.toml");
+        assert!(!build.contains("install_update") && !conf.contains("\"updater\"") && !cargo.contains("tauri-plugin-updater"));
     }
 
     #[test]

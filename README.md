@@ -1,5 +1,9 @@
 # Desktop Widgets for Windows
 
+> **This is a fork of [a-miras/desktop-widgets](https://github.com/a-miras/desktop-widgets)** (MIT), taken at commit `2ff7c64` after a security review.
+> The only change so far: **the automatic updater is removed.** This copy never downloads or installs anything by itself,
+> so the only code that runs is code built from this repo. There are no ready-made installers here: you build it yourself (Part 1).
+
 Mac-style widgets that sit right on your desktop wallpaper, behind your other windows:
 
 - 🎵 **Spotify**: the song that's playing, album art, a progress bar, and play/pause, next and back buttons
@@ -44,18 +48,29 @@ The eight newest widgets start switched off. Turn on the ones you want in **Sett
 
 ---
 
-## Part 1: Install the app (about 1 minute)
+## Part 1: Build and install the app (one time, about 20 minutes)
 
-1. Open this repo's **[Releases page](https://github.com/a-miras/desktop-widgets/releases/latest)** and download the file that ends in **`_x64-setup.exe`**.
-2. Double-click it. Windows may show a blue box saying **"Windows protected your PC"**. That's because the app is homemade and not "signed" by a company. Click **More info** → **Run anyway**.
-3. Click **Next** → **Install** → **Finish**. You don't need to be an administrator.
+You need two free tools. Install each once:
+
+1. **Node.js LTS** from https://nodejs.org (big LTS button → Next → Next → Install).
+2. **Rust** from https://rustup.rs (`rustup-init.exe`, press **Enter** for the defaults). If it asks for the "Visual Studio C++ Build Tools", let it install them (tick **Desktop development with C++**).
+
+Then build:
+
+1. Clone this repo (or green **Code** button → **Download ZIP** and unzip it).
+2. Open a terminal in that folder and run:
+
+   ```
+   npm ci
+   npm run build
+   ```
+
+   The first build takes 5–15 minutes while Rust compiles everything.
+3. The installer is in `src-tauri\target\release\bundle\nsis\` (the file ending in `_x64-setup.exe`). Double-click it → **Next** → **Install** → **Finish**. No administrator needed.
+   Windows may say **"Windows protected your PC"** because the app isn't signed by a company: **More info** → **Run anyway**.
 4. The widgets appear on the right side of your desktop, and a **Settings** window opens.
 
-**Updates are automatic.** See [How updates work](#how-updates-work) below.
-
-> **Coming from version 1.x (the zip file)?** Install version 2 once by hand like above (1.x can't update itself).
-> First quit the old app (right-click its tray icon → **Quit Desktop Widgets**). Then install. Version 2 copies over your
-> city, photos, calendars, Spotify sign-in and widget positions by itself. When it works, delete the old `Desktop Widgets` folder you unzipped.
+**Getting a newer version:** see [Updating this fork](#updating-this-fork) below. Nothing happens by itself.
 
 > Tip: The app also lives in your **system tray**: click the little **^** arrow near the clock at the bottom-right of your screen and look for the colorful four-square icon. Click it for Settings, right-click it to show/hide widgets or quit.
 
@@ -177,20 +192,19 @@ The secret is stored encrypted on your computer and is only ever sent to Notion.
 - **Show or hide widgets** from the tray menu too: right-click the tray icon → **Widgets**.
 - Widgets stay behind your normal windows and stay visible when you press **Win + D** to show the desktop.
 
-## How updates work
+## Updating this fork
 
-- About 20 seconds after the app starts, and then every 6 hours, it asks GitHub whether there's a newer version.
-- If there is, a small box asks **"Install now?"**. You can also install it later from **Settings → Updates** or the tray menu (**Install update…**).
-- When you say yes, it downloads the new installer (about 4 MB), checks its **digital signature**, closes for a few seconds, installs, and opens again by itself. No clicking through the installer.
-- **Your settings, notes, to-dos, photos, calendars and Spotify sign-in are kept.** They live in a separate folder (below) that updates never touch.
-- If the signature doesn't match (for example if someone tampered with the file), the app refuses to install it.
-- Coming from 1.x (the zip version)? That one can't update itself, so install 2.0 once by hand (see Part 1).
+The app never checks for, downloads or installs updates. To get changes from the original project:
+
+1. `git fetch https://github.com/a-miras/desktop-widgets.git main`
+2. Read what changed **before** merging: `git log -p HEAD..FETCH_HEAD` (or compare on GitHub).
+3. If it looks fine: `git merge FETCH_HEAD`. Then build and install again (Part 1, steps 2–3). Your settings, notes and photos are kept.
 
 ## Your data and privacy
 
 - Everything you set up is stored only on your computer, in `%APPDATA%\com.desktopwidgets.app` (paste that into the File Explorer address bar to open it). `settings.json` has your settings; the `photos` folder has copies of the pictures you chose.
 - The private things (calendar links, Spotify and Notion sign-ins, notes, to-dos) are **encrypted with Windows' own protection (DPAPI)**. Only your Windows account on this computer can read them; a copy of the file on another computer is just scrambled text.
-- There are no accounts, ads, tracking or analytics. The app only talks to the services that power the widgets: Open-Meteo (weather, sun, air), Google/your calendar, Spotify, Notion, your news sites, the Claude status page, Frankfurter (exchange rates) and GitHub (updates).
+- There are no accounts, ads, tracking or analytics. The app only talks to the services that power the widgets: Open-Meteo (weather, sun, air), Google/your calendar, Spotify, Notion, your news sites, the Claude status page, and Frankfurter (exchange rates). Nothing else, and never GitHub: this copy has no updater.
 - Widgets can't open web pages inside themselves, can't reach devices on your home network, and each widget can only use the features it needs.
 
 ## Quitting or uninstalling
@@ -212,9 +226,8 @@ You only need this if you want to change how the widgets look or work.
 4. Open the unzipped folder, click the address bar at the top of File Explorer, type `cmd` and press **Enter**. A black command window opens in that folder.
 5. Type `npm install` and press Enter (a few seconds).
 6. Type `npm run dev` and press Enter. The first time takes several minutes while Rust builds everything. Then your widgets appear.
-7. To make your own installer, type `npm run build -- --config "{\"bundle\":{\"createUpdaterArtifacts\":false}}"`. It shows up in `src-tauri\target\release\bundle\nsis`.
+7. To make your own installer, type `npm run build`. It shows up in `src-tauri\target\release\bundle\nsis`.
 
-Publishing a new version for everyone? See **[RELEASING.md](RELEASING.md)**.
 
 ### How it's built
 
@@ -227,6 +240,5 @@ Publishing a new version for everyone? See **[RELEASING.md](RELEASING.md)**.
   - `spotify.rs` (Spotify sign-in with PKCE, so no secret is stored), `calendar.rs` + `ics.rs` (reads calendars and repeating events), `news.rs`, `services.rs` (weather and Claude status), `system.rs` (battery, CPU, memory), `extras.rs` (notes, to-dos, countdowns, sun & air, currency), `notion.rs` (Notion tasks).
   - `http.rs` makes every web request: secure connections only to public internet addresses, with size limits.
   - `store.rs` saves settings; `secret.rs` encrypts your calendar links and Spotify sign-in with Windows' own protection (DPAPI); `migrate.rs` imports settings from version 1.
-  - `updater.rs` checks GitHub for new versions. Updates are signed, so the app only installs updates made with this project's private key.
-- `.github/workflows/` builds and tests every change on a real Windows computer, and makes releases.
+- `.github/workflows/` builds and tests every change on a real Windows computer (it never publishes releases).
 - `src-tauri/capabilities/` lists exactly which features each window may use (widgets get one list, Settings another).
