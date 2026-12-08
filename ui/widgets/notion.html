@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Notion</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  .widget { background: #191919; }
+  .content { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 12px 14px 10px; }
+  .head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; min-width: 0; }
+  .head .logo { width: 18px; height: 18px; border-radius: 4px; background: #fff; color: #191919; font-weight: 800; font-size: 12px; display: grid; place-items: center; flex: none; }
+  .head .title { font-size: 13px; font-weight: 700; min-width: 0; }
+  .head .left { font-size: 11px; color: rgba(255,255,255,.5); flex: none; }
+  .head .open { margin-left: auto; font-size: 10.5px; color: rgba(255,255,255,.5); flex: none; }
+  .head .open:hover { color: #fff; }
+  .list { flex: 1; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.2) transparent; }
+  .item { display: flex; align-items: center; gap: 8px; padding: 3px 0; font-size: 13px; min-height: 23px; transition: opacity .4s; }
+  .item.gone { opacity: 0; }
+  .tick { width: 15px; height: 15px; flex: none; border-radius: 3px; border: 1.5px solid rgba(255,255,255,.45); display: grid; place-items: center; }
+  .tick:hover { border-color: #2383e2; }
+  .item.done .tick { background: #2383e2; border-color: #2383e2; }
+  .item.done .tick::after { content: ''; width: 4px; height: 7px; border: solid #fff; border-width: 0 1.8px 1.8px 0; transform: translateY(-1px) rotate(45deg); }
+  .item .text { flex: 1; min-width: 0; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item .text:hover { text-decoration: underline; text-decoration-color: rgba(255,255,255,.35); }
+  .item.done .text { color: rgba(255,255,255,.4); text-decoration: line-through; }
+  .due { font-size: 10.5px; font-weight: 600; color: rgba(255,255,255,.5); flex: none; font-variant-numeric: tabular-nums; }
+  .due.late { color: #ff6b6b; }
+  .due.today { color: #ff9f0a; }
+  .empty { color: rgba(255,255,255,.45); font-size: 12px; padding-top: 8px; }
+  .foot { font-size: 10px; color: rgba(255,255,255,.45); }
+  .foot:empty { display: none; }
+</style>
+</head>
+<body data-kind="notion">
+  <div class="widget">
+    <div class="content hidden" id="content">
+      <div class="head"><span class="logo">✓</span><span class="title ellipsis" id="title"></span><span class="left" id="left"></span><button class="open" id="open">Open ↗</button></div>
+      <div class="list" id="list"></div>
+      <div class="foot" id="foot"></div>
+    </div>
+    <div class="hint hidden" id="hint">
+      <div id="hintText"></div>
+      <button id="hintBtn">Open Settings</button>
+    </div>
+  </div>
+  <script src="../bridge.js"></script>
+  <script src="common.js"></script>
+  <script src="notion.js"></script>
+</body>
+</html>

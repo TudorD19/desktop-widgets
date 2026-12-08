@@ -12,14 +12,14 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
 /// Every widget the app knows about, in the order they appear in menus.
-pub const WIDGET_KINDS: [&str; 16] = [
+pub const WIDGET_KINDS: [&str; 17] = [
     "spotify", "weather", "battery", "photo", "claude", "calendar", "news", "clock", "system", "notes", "todo",
-    "timer", "month", "countdown", "sunair", "currency",
+    "timer", "month", "countdown", "sunair", "currency", "notion",
 ];
 
 /// Widgets added in version 2.0. They start switched off so nobody's desktop suddenly
 /// fills up; turn them on in Settings or the tray menu.
-pub const OFF_BY_DEFAULT: [&str; 7] = ["notes", "todo", "timer", "month", "countdown", "sunair", "currency"];
+pub const OFF_BY_DEFAULT: [&str; 8] = ["notes", "todo", "timer", "month", "countdown", "sunair", "currency", "notion"];
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
@@ -102,6 +102,8 @@ pub struct Settings {
     /// Encrypted list for the To-Do widget.
     pub todos: Option<String>,
     pub countdowns: Vec<Countdown>,
+    /// Encrypted Notion key and database (see notion.rs).
+    pub notion: Option<String>,
     pub currency_base: String,
     pub currency_targets: Vec<String>,
     pub widgets: BTreeMap<String, WidgetState>,
@@ -130,6 +132,7 @@ impl Default for Settings {
             notes: None,
             todos: None,
             countdowns: Vec::new(),
+            notion: None,
             currency_base: "USD".into(),
             currency_targets: vec!["EUR".into(), "GBP".into(), "JPY".into()],
             widgets: BTreeMap::new(),

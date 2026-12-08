@@ -8,7 +8,7 @@ use crate::store::{City, ClockCity, Countdown, NewsSource, PHOTO_INTERVALS};
 use crate::widgets::{self, spec};
 use crate::{app_state, broadcast, public_settings, tray, AppState};
 use serde_json::{json, Value};
-use tauri::{AppHandle, Manager, State, WebviewWindow};
+use tauri::{AppHandle, Emitter, Manager, State, WebviewWindow};
 use tauri_plugin_dialog::DialogExt;
 
 type Res<T> = Result<T, String>;
@@ -424,6 +424,38 @@ pub async fn get_sun_air(state: State<'_, AppState>) -> Res<Value> {
 pub async fn get_rates(state: State<'_, AppState>) -> Res<Value> {
     let s = state.store.get().clone();
     crate::extras::rates(&state.http, &s).await
+}
+
+#[tauri::command]
+pub async fn get_notion(state: State<'_, AppState>) -> Res<Value> {
+    state.notion.items(&state.store, &state.http).await
+}
+
+#[tauri::command]
+pub async fn notion_set_done(window: WebviewWindow, state: State<'_, AppState>, id: String, done: bool) -> Res<()> {
+    only(&window, "notion")?;
+    state.notion.set_done(&state.store, &state.http, &id, done).await
+}
+
+#[tauri::command]
+pub async fn notion_connect(app: AppHandle, state: State<'_, AppState>, token: String, link: String) -> Res<Value> {
+    match crate::notion::connect(&state.http, &token, &link).await {
+        Ok(setup) => {
+            crate::notion::save(&state.store, Some(&setup))?;
+            broadcast(&app);
+            let _ = app.emit("refresh", "notion");
+            Ok(json!({ "ok": true, "settings": public_settings(&app) }))
+        }
+        Err(e) => Ok(json!({ "error": e })),
+    }
+}
+
+#[tauri::command]
+pub async fn notion_disconnect(app: AppHandle, state: State<'_, AppState>) -> Res<Value> {
+    crate::notion::save(&state.store, None)?;
+    broadcast(&app);
+    let _ = app.emit("refresh", "notion");
+    Ok(public_settings(&app))
 }
 
 #[tauri::command]
