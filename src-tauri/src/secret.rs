@@ -14,16 +14,21 @@ const DPAPI_PREFIX: &str = "dpapi:";
 const RAW_PREFIX: &str = "raw:";
 
 /// Encrypts any value (as JSON) into a string that is safe to put in settings.json.
+///
+/// On Windows this returns None if DPAPI fails: callers must then keep the secret out
+/// of settings.json rather than store it in plain text.
 pub fn encrypt<T: Serialize>(value: &T) -> Option<String> {
     let json = serde_json::to_vec(value).ok()?;
     #[cfg(windows)]
     {
-        if let Some(bytes) = dpapi::protect(&json) {
-            return Some(format!("{DPAPI_PREFIX}{}", B64.encode(bytes)));
-        }
+        let bytes = dpapi::protect(&json)?;
+        Some(format!("{DPAPI_PREFIX}{}", B64.encode(bytes)))
     }
     // Only used when running from source on Linux/macOS during development.
-    Some(format!("{RAW_PREFIX}{}", String::from_utf8_lossy(&json)))
+    #[cfg(not(windows))]
+    {
+        Some(format!("{RAW_PREFIX}{}", String::from_utf8_lossy(&json)))
+    }
 }
 
 /// The opposite of `encrypt`. Returns None if the value is missing or can't be read.

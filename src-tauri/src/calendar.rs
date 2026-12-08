@@ -29,9 +29,16 @@ pub fn list(store: &Store) -> Vec<Cal> {
     crate::secret::decrypt(store.get().calendars.as_deref()).unwrap_or_default()
 }
 
-fn save_list(store: &Store, items: &[Cal]) {
-    let enc = if items.is_empty() { None } else { crate::secret::encrypt(&items) };
+/// Saves the list encrypted. If encryption fails, the saved list is left as it was:
+/// it is never cleared, and the links are never written in plain text.
+fn save_list(store: &Store, items: &[Cal]) -> Result<(), String> {
+    let enc = if items.is_empty() {
+        None
+    } else {
+        Some(crate::secret::encrypt(&items).ok_or("Could not save the calendar list")?)
+    };
     store.update(|s| s.calendars = enc);
+    Ok(())
 }
 
 /// What the settings page sees: names and colors only, never the secret links.
@@ -99,17 +106,17 @@ impl Calendars {
             .find(|c| !items.iter().any(|i| i.color == **c))
             .unwrap_or(&COLORS[items.len() % COLORS.len()]);
         items.push(Cal { url, name: cal.name.clone().unwrap_or_else(|| "Calendar".into()), color: color.to_string() });
-        save_list(store, &items);
-        Ok(())
+        save_list(store, &items)
     }
 
-    pub fn remove(&self, store: &Store, index: usize) {
+    pub fn remove(&self, store: &Store, index: usize) -> Result<(), String> {
         let mut items = list(store);
         if index < items.len() {
             let removed = items.remove(index);
+            save_list(store, &items)?;
             self.cache.lock().unwrap_or_else(|e| e.into_inner()).remove(&removed.url);
-            save_list(store, &items);
         }
+        Ok(())
     }
 
     /// Events from today through the next `days` days.

@@ -156,7 +156,7 @@ pub async fn calendar_add(app: AppHandle, state: State<'_, AppState>, url: Strin
 
 #[tauri::command]
 pub async fn calendar_remove(app: AppHandle, state: State<'_, AppState>, index: usize) -> Res<Value> {
-    state.calendars.remove(&state.store, index);
+    state.calendars.remove(&state.store, index)?;
     broadcast(&app);
     Ok(public_settings(&app))
 }

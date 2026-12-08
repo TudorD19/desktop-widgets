@@ -46,9 +46,15 @@ fn load_tokens(store: &Store) -> Option<Tokens> {
     crate::secret::decrypt(store.get().spotify_tokens.as_deref())
 }
 
-fn save_tokens(store: &Store, t: Option<&Tokens>) {
-    let enc = t.and_then(crate::secret::encrypt);
+/// Saves the sign-in encrypted (None signs out). If encryption fails, the saved
+/// sign-in is left as it was and the tokens are never written in plain text.
+fn save_tokens(store: &Store, t: Option<&Tokens>) -> Result<(), String> {
+    let enc = match t {
+        Some(t) => Some(crate::secret::encrypt(t).ok_or("Could not save the Spotify sign-in")?),
+        None => None,
+    };
     store.update(|s| s.spotify_tokens = enc);
+    Ok(())
 }
 
 pub fn is_connected(store: &Store) -> bool {
@@ -56,7 +62,8 @@ pub fn is_connected(store: &Store) -> bool {
 }
 
 pub fn disconnect(store: &Store) {
-    save_tokens(store, None);
+    // Signing out stores nothing, so it can't fail.
+    let _ = save_tokens(store, None);
 }
 
 fn random_b64(len: usize) -> String {
@@ -253,8 +260,7 @@ impl Spotify {
         if tokens.refresh_token.is_empty() || tokens.access_token.is_empty() {
             return Err("Spotify didn't send a sign-in token. Try again.".into());
         }
-        save_tokens(store, Some(&tokens));
-        Ok(())
+        save_tokens(store, Some(&tokens))
     }
 
     /// A working access token, refreshed if it ran out. None = not signed in.
@@ -280,7 +286,7 @@ impl Spotify {
         if !ok {
             if j["error"] == "invalid_grant" || j["error"] == "invalid_client" {
                 // The sign-in was revoked (or the Client ID changed): ask again.
-                save_tokens(store, None);
+                let _ = save_tokens(store, None);
                 return Ok(None);
             }
             return Err(j["error_description"].as_str().unwrap_or("Could not refresh Spotify sign-in").to_string());
@@ -290,7 +296,7 @@ impl Spotify {
             refresh_token: j["refresh_token"].as_str().map(str::to_string).unwrap_or(t.refresh_token),
             expires_at: now_ms() + (j["expires_in"].as_i64().unwrap_or(3600) - 60) * 1000,
         };
-        save_tokens(store, Some(&new));
+        save_tokens(store, Some(&new))?;
         Ok(Some(new.access_token))
     }
 
