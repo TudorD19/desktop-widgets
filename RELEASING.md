@@ -52,6 +52,8 @@ The seal is made with two matching keys:
 
 ### Step 2: Put the public key in the app
 
+> ✅ Already done for the current key (ID `1319EEF6288AF8E9`). Only repeat this if you ever make a new key.
+
 1. Open File Explorer, paste `%USERPROFILE%\.tauri` into the address bar and press **Enter**.
 2. Right-click `desktop-widgets.key.pub` → **Open with** → **Notepad**. You'll see one long line of letters.
    Press **Ctrl+A** then **Ctrl+C** to copy it all.

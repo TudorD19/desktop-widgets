@@ -56,7 +56,7 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "PASTE_YOUR_PUBLIC_KEY_HERE",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDEzMTlFRUY2Mjg4QUY4RTkKUldUcCtJb285dTRaRTVNNnFxN0NTUmRTZnpkc2tOWTgrTi9LRTJpMmE4YUdyandoTHB0ODczTzUK",
       "endpoints": [
         "https://github.com/a-miras/desktop-widgets/releases/latest/download/latest.json"
       ],
