@@ -27,6 +27,8 @@ function render(next) {
   $('version2').textContent = s.version;
   renderNews();
   renderClock();
+  renderCountdowns();
+  renderCurrency();
   renderUpdate();
   $('calList').innerHTML = '';
   s.calendars.forEach((c, i) => {
@@ -132,6 +134,55 @@ async function searchClock() {
 $('clockSearch').onclick = searchClock;
 $('clockInput').onkeydown = (e) => { if (e.key === 'Enter') searchClock(); };
 $('clock24h').onchange = (e) => update({ clock24h: e.target.checked });
+
+// Countdown
+function cdMsg(text, kind = '') {
+  $('cdMsg').textContent = text;
+  $('cdMsg').className = 'msg ' + kind;
+}
+function renderCountdowns() {
+  $('cdList').innerHTML = '';
+  s.countdowns.forEach((c, i) => {
+    const when = new Date(c.date + 'T12:00:00').toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
+    const label = `${c.name} · ${when}${c.yearly ? ' · every year' : ''}`;
+    $('cdList').appendChild(listRow(label, () => update({ countdowns: s.countdowns.filter((_, j) => j !== i) })));
+  });
+  const full = s.countdowns.length >= 3;
+  for (const id of ['cdName', 'cdDate', 'cdAdd']) $(id).disabled = full;
+  $('cdName').placeholder = full ? 'Remove a date to add another' : "What's happening? e.g. Mom's birthday";
+}
+async function addCountdown() {
+  const name = $('cdName').value.trim();
+  const date = $('cdDate').value;
+  if (!name) return cdMsg('Give it a name first.', 'err');
+  if (!date) return cdMsg('Pick a date.', 'err');
+  const before = s.countdowns.length;
+  await update({ countdowns: [...s.countdowns, { name, date, yearly: $('cdYearly').checked }] });
+  if (s.countdowns.length === before) return cdMsg('That date doesn\'t look right.', 'err');
+  $('cdName').value = '';
+  $('cdDate').value = '';
+  $('cdYearly').checked = false;
+  cdMsg('');
+}
+$('cdAdd').onclick = addCountdown;
+$('cdName').onkeydown = (e) => { if (e.key === 'Enter') addCountdown(); };
+
+// Currency
+function fillSelect(sel, value, allowNone) {
+  if (!sel.options.length) {
+    if (allowNone) sel.add(new Option('—', ''));
+    for (const c of s.currencies) sel.add(new Option(`${c.code} – ${c.name}`, c.code));
+  }
+  sel.value = value || '';
+}
+function renderCurrency() {
+  fillSelect($('curBase'), s.currencyBase, false);
+  document.querySelectorAll('.curT').forEach((sel, i) => fillSelect(sel, s.currencyTargets[i], true));
+}
+$('curBase').onchange = (e) => update({ currencyBase: e.target.value });
+document.querySelectorAll('.curT').forEach((sel) => {
+  sel.onchange = () => update({ currencyTargets: [...document.querySelectorAll('.curT')].map((x) => x.value).filter(Boolean) });
+});
 
 // Updates
 function renderUpdate() {

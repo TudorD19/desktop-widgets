@@ -3,7 +3,7 @@
 use crate::app_state;
 use crate::widgets::SPECS;
 use tauri::image::Image;
-use tauri::menu::{CheckMenuItemBuilder, Menu, MenuBuilder, MenuItemBuilder};
+use tauri::menu::{CheckMenuItemBuilder, Menu, MenuBuilder, MenuItemBuilder, SubmenuBuilder};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Wry};
 
@@ -12,15 +12,19 @@ const TRAY_ID: &str = "main";
 fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     let state = app_state(app);
     let s = state.store.get().clone();
-    let mut m = MenuBuilder::new(app).item(&MenuItemBuilder::with_id("settings", "Settings…").build(app)?).separator();
+    // 16 widgets is too many for one menu, so they go in a "Widgets" submenu.
+    let mut sub = SubmenuBuilder::new(app, "Widgets");
     for sp in SPECS.iter() {
-        m = m.item(
+        sub = sub.item(
             &CheckMenuItemBuilder::with_id(format!("toggle:{}", sp.kind), sp.title)
                 .checked(s.widget(sp.kind).enabled)
                 .build(app)?,
         );
     }
-    m = m
+    let mut m = MenuBuilder::new(app)
+        .item(&MenuItemBuilder::with_id("settings", "Settings…").build(app)?)
+        .separator()
+        .item(&sub.build()?)
         .separator()
         .item(&CheckMenuItemBuilder::with_id("lock", "Lock widget positions").checked(s.locked).build(app)?)
         .item(&CheckMenuItemBuilder::with_id("autostart", "Start with Windows").checked(s.start_with_windows).build(app)?)

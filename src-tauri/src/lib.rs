@@ -4,6 +4,7 @@
 mod calendar;
 mod commands;
 mod desktop;
+mod extras;
 mod http;
 mod ics;
 mod migrate;
@@ -99,6 +100,10 @@ pub fn public_settings(app: &AppHandle) -> Value {
         "newsCount": s.news_sources.len(),
         "clockCities": s.clock_cities,
         "clock24h": s.clock24h,
+        "countdowns": s.countdowns,
+        "currencyBase": s.currency_base,
+        "currencyTargets": s.currency_targets,
+        "currencies": extras::CURRENCIES.iter().map(|(c, n)| json!({ "code": c, "name": n })).collect::<Vec<_>>(),
         "startWithWindows": s.start_with_windows,
         "locked": s.locked,
         "widgets": widgets,
@@ -323,6 +328,12 @@ pub fn run() {
             commands::show_widget_menu,
             commands::get_battery,
             commands::get_system_stats,
+            commands::get_notes,
+            commands::save_notes,
+            commands::get_todos,
+            commands::save_todos,
+            commands::get_sun_air,
+            commands::get_rates,
             commands::check_update,
             commands::install_update,
         ])

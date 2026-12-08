@@ -20,7 +20,7 @@ pub struct Spec {
     pub refreshable: bool,
 }
 
-pub const SPECS: [Spec; 9] = [
+pub const SPECS: [Spec; 16] = [
     Spec { kind: "spotify", title: "Spotify", size: (MEDIUM, SMALL), large: None, refreshable: false },
     Spec { kind: "weather", title: "Weather", size: (MEDIUM, SMALL), large: None, refreshable: true },
     Spec { kind: "battery", title: "Battery", size: (SMALL, SMALL), large: None, refreshable: false },
@@ -30,6 +30,13 @@ pub const SPECS: [Spec; 9] = [
     Spec { kind: "news", title: "News", size: (MEDIUM, SMALL), large: Some((MEDIUM, MEDIUM + GAP)), refreshable: true },
     Spec { kind: "clock", title: "World Clock", size: (MEDIUM, SMALL), large: None, refreshable: false },
     Spec { kind: "system", title: "System Monitor", size: (MEDIUM, SMALL), large: None, refreshable: false },
+    Spec { kind: "notes", title: "Notes", size: (MEDIUM, SMALL), large: Some((MEDIUM, MEDIUM + GAP)), refreshable: false },
+    Spec { kind: "todo", title: "To-Do", size: (MEDIUM, SMALL), large: Some((MEDIUM, MEDIUM + GAP)), refreshable: false },
+    Spec { kind: "timer", title: "Timer", size: (SMALL, SMALL), large: None, refreshable: false },
+    Spec { kind: "month", title: "Month", size: (SMALL, SMALL), large: None, refreshable: false },
+    Spec { kind: "countdown", title: "Countdown", size: (SMALL, SMALL), large: None, refreshable: false },
+    Spec { kind: "sunair", title: "Sun & Air", size: (MEDIUM, SMALL), large: None, refreshable: true },
+    Spec { kind: "currency", title: "Currency", size: (MEDIUM, SMALL), large: None, refreshable: true },
 ];
 
 pub fn spec(kind: &str) -> Option<&'static Spec> {
@@ -110,18 +117,29 @@ fn default_pos(app: &AppHandle, kind: &str, large: bool) -> Pos {
     let right = a.x + a.w - MARGIN * s;
     let col1 = right - MEDIUM * s;
     let col2 = col1 - (MEDIUM + GAP) * s;
+    let col3 = col2 - (MEDIUM + GAP) * s;
+    let col4 = col3 - (MEDIUM + GAP) * s;
+    let half = (SMALL + GAP + 6.0) * s;
     let top = a.y + MARGIN * s;
     let row = |n: f64| top + n * (SMALL + GAP) * s;
     let (x, y) = match kind {
         "spotify" => (col1, row(0.0)),
         "weather" => (col1, row(1.0)),
         "battery" => (col1, row(2.0)),
-        "photo" => (col1 + (SMALL + GAP + 6.0) * s, row(2.0)),
+        "photo" => (col1 + half, row(2.0)),
         "claude" => (col1, row(3.0)),
         "calendar" => (col2, row(0.0)),
         "news" => (col2, row(1.0)),
         "clock" => (col2, row(2.0)),
-        _ => (col2, row(3.0)),
+        "system" => (col2, row(3.0)),
+        "notes" => (col3, row(0.0)),
+        "todo" => (col3, row(1.0)),
+        "sunair" => (col3, row(2.0)),
+        "currency" => (col3, row(3.0)),
+        "timer" => (col4, row(0.0)),
+        "month" => (col4 + half, row(0.0)),
+        "countdown" => (col4, row(1.0)),
+        _ => (col4 + half, row(1.0)),
     };
     let (w, h) = size_for(kind, large);
     clamp(Pos { x, y }, w * s, h * s, a)
@@ -186,6 +204,12 @@ pub fn create(app: &AppHandle, kind: &str) {
     let handle = app.clone();
     let k = kind.to_string();
     win.on_window_event(move |e| match e {
+        // When you click away (for example after typing a note), the widget goes back behind.
+        WindowEvent::Focused(false) => {
+            if let Some(w) = handle.get_webview_window(&label(&k)) {
+                crate::desktop::to_bottom(&w);
+            }
+        }
         WindowEvent::Moved(p) => {
             let state = app_state(&handle);
             state.store.update(|s| s.widget_mut(&k).bounds = Some(Pos { x: p.x as f64, y: p.y as f64 }));
@@ -410,6 +434,30 @@ mod tests {
             assert!(page.is_file(), "missing {}", page.display());
         }
         assert_eq!(kind_of("widget-nope"), None);
+    }
+
+    /// Every command must be allowed somewhere (or it can't be used), and personal data
+    /// commands only for the widgets, never for Settings.
+    #[test]
+    fn permissions_match_commands() {
+        let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+        let read = |f: &str| std::fs::read_to_string(dir.join(f)).unwrap();
+        let build = read("build.rs");
+        let list = &build[build.find("COMMANDS").unwrap()..build.find("];").unwrap()];
+        let commands: Vec<&str> = list.split('"').skip(1).step_by(2).collect();
+        assert!(commands.len() >= 30, "{commands:?}");
+        let widgets = read("capabilities/widgets.json");
+        let settings = read("capabilities/settings.json");
+        let lib = read("src/lib.rs");
+        for c in &commands {
+            let perm = format!("\"allow-{}\"", c.replace('_', "-"));
+            assert!(widgets.contains(&perm) || settings.contains(&perm), "{c} is not allowed anywhere");
+            assert!(lib.contains(&format!("commands::{c},")), "{c} is not registered");
+        }
+        for private in ["get-notes", "save-notes", "get-todos", "save-todos"] {
+            assert!(!settings.contains(private), "Settings must not reach {private}");
+        }
+        assert!(!widgets.contains("update-settings") && !widgets.contains("install-update"));
     }
 
     #[test]

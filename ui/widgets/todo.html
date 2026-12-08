@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>To-Do</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  .widget { background: #1c1c20; }
+  .content { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 12px 14px 10px; }
+  .head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+  .head .title { font-size: 13px; font-weight: 700; color: #0a84ff; }
+  .head .left { font-size: 11px; color: rgba(255,255,255,.5); }
+  .head .clear { margin-left: auto; font-size: 10.5px; color: rgba(255,255,255,.5); }
+  .head .clear:hover { color: #fff; }
+  .list { flex: 1; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.2) transparent; }
+  .item { display: flex; align-items: center; gap: 8px; padding: 3px 0; font-size: 13px; min-height: 22px; }
+  .tick { width: 16px; height: 16px; flex: none; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.45); display: grid; place-items: center; }
+  .tick:hover { border-color: #0a84ff; }
+  .item.done .tick { background: #0a84ff; border-color: #0a84ff; }
+  .item.done .tick::after { content: ''; width: 4px; height: 7px; border: solid #fff; border-width: 0 1.8px 1.8px 0; transform: translateY(-1px) rotate(45deg); }
+  .item .text { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .item.done .text { color: rgba(255,255,255,.4); text-decoration: line-through; }
+  .item .del { opacity: 0; font-size: 14px; color: rgba(255,255,255,.5); width: 18px; }
+  .item:hover .del { opacity: 1; }
+  .item .del:hover { color: #ff453a; }
+  .add { display: flex; align-items: center; gap: 8px; border-top: 1px solid rgba(255,255,255,.08); padding-top: 6px; margin-top: 4px; }
+  .add .plus { width: 16px; text-align: center; color: #0a84ff; font-size: 16px; font-weight: 600; }
+  .add input { flex: 1; border: 0; outline: none; background: transparent; color: #fff; font: inherit; font-size: 13px; user-select: text; }
+  .add input::placeholder { color: rgba(255,255,255,.35); }
+  .empty { color: rgba(255,255,255,.4); font-size: 12px; padding-top: 6px; }
+</style>
+</head>
+<body data-kind="todo">
+  <div class="widget">
+    <div class="content">
+      <div class="head"><span class="title">To-Do</span><span class="left" id="left"></span><button class="clear hidden" id="clear">Clear done</button></div>
+      <div class="list" id="list"></div>
+      <div class="add"><span class="plus">+</span><input id="input" maxlength="120" placeholder="Add a to-do and press Enter" spellcheck="true"></div>
+    </div>
+  </div>
+  <script src="../bridge.js"></script>
+  <script src="common.js"></script>
+  <script src="todo.js"></script>
+</body>
+</html>

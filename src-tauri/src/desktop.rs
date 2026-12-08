@@ -38,6 +38,13 @@ mod win {
         }
     }
 
+    pub fn to_bottom(h: HWND) {
+        // SAFETY: see above.
+        unsafe {
+            SetWindowPos(h, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE);
+        }
+    }
+
     pub fn show_no_activate(h: HWND) {
         // SAFETY: see above.
         unsafe {
@@ -61,6 +68,18 @@ pub fn pin(w: &WebviewWindow) -> bool {
         let _ = w;
         false
     }
+}
+
+/// Sends a widget back behind the other windows (after you've clicked or typed in it).
+pub fn to_bottom(w: &WebviewWindow) {
+    #[cfg(windows)]
+    {
+        if let Some(h) = win::hwnd(w) {
+            win::to_bottom(h);
+        }
+    }
+    #[cfg(not(windows))]
+    let _ = w;
 }
 
 /// Shows a widget without taking the keyboard focus away from what you're doing.

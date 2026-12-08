@@ -4,7 +4,7 @@
 //! Commands that can open or close windows are `async`: on Windows, creating a window
 //! from a non-async command can freeze the app.
 
-use crate::store::{City, ClockCity, NewsSource, PHOTO_INTERVALS};
+use crate::store::{City, ClockCity, Countdown, NewsSource, PHOTO_INTERVALS};
 use crate::widgets::{self, spec};
 use crate::{app_state, broadcast, public_settings, tray, AppState};
 use serde_json::{json, Value};
@@ -80,6 +80,23 @@ pub async fn update_settings(app: AppHandle, state: State<'_, AppState>, patch: 
                 s.clock_cities = cities;
             }
         }
+        if let Some(list) = p.get("countdowns") {
+            if let Ok(list) = serde_json::from_value::<Vec<Countdown>>(list.clone()) {
+                s.countdowns = crate::extras::clean_countdowns(list);
+            }
+        }
+        if let Some(b) = p.get("currencyBase").and_then(Value::as_str) {
+            if crate::extras::is_currency(b) {
+                s.currency_base = b.to_string();
+            }
+        }
+        if let Some(list) = p.get("currencyTargets") {
+            if let Ok(list) = serde_json::from_value::<Vec<String>>(list.clone()) {
+                s.currency_targets = list;
+            }
+        }
+        // Drops unknown currencies, repeats and the base itself.
+        s.normalize();
     });
     if autostart_changed {
         crate::apply_autostart(&app);
@@ -358,6 +375,55 @@ pub async fn get_battery() -> Value {
 pub async fn get_system_stats(state: State<'_, AppState>) -> Res<Value> {
     let mut s = state.sampler.lock().unwrap_or_else(|e| e.into_inner());
     Ok(s.get_or_insert_with(crate::system::Sampler::new).sample())
+}
+
+/// Only the widget a piece of personal data belongs to may read or change it.
+fn only(window: &WebviewWindow, kind: &str) -> Res<()> {
+    if window.label() == widgets::label(kind) {
+        Ok(())
+    } else {
+        Err("Not allowed".into())
+    }
+}
+
+#[tauri::command]
+pub async fn get_notes(window: WebviewWindow, state: State<'_, AppState>) -> Res<String> {
+    only(&window, "notes")?;
+    Ok(crate::extras::notes(&state.store))
+}
+
+#[tauri::command]
+pub async fn save_notes(window: WebviewWindow, state: State<'_, AppState>, text: String) -> Res<String> {
+    only(&window, "notes")?;
+    crate::extras::save_notes(&state.store, &text)
+}
+
+#[tauri::command]
+pub async fn get_todos(window: WebviewWindow, state: State<'_, AppState>) -> Res<Vec<crate::extras::Todo>> {
+    only(&window, "todo")?;
+    Ok(crate::extras::todos(&state.store))
+}
+
+#[tauri::command]
+pub async fn save_todos(
+    window: WebviewWindow,
+    state: State<'_, AppState>,
+    todos: Vec<crate::extras::Todo>,
+) -> Res<Vec<crate::extras::Todo>> {
+    only(&window, "todo")?;
+    crate::extras::save_todos(&state.store, todos)
+}
+
+#[tauri::command]
+pub async fn get_sun_air(state: State<'_, AppState>) -> Res<Value> {
+    let s = state.store.get().clone();
+    crate::extras::sun_air(&state.http, &s).await
+}
+
+#[tauri::command]
+pub async fn get_rates(state: State<'_, AppState>) -> Res<Value> {
+    let s = state.store.get().clone();
+    crate::extras::rates(&state.http, &s).await
 }
 
 #[tauri::command]

@@ -2,7 +2,9 @@
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "widget-windows",
   "description": "Widgets can only read what they show, be dragged, open their menu, open web links and open Settings. They can't change settings, read secrets or install anything.",
-  "windows": ["widget-*"],
+  "windows": [
+    "widget-*"
+  ],
   "permissions": [
     "core:event:allow-listen",
     "core:event:allow-unlisten",
@@ -19,6 +21,12 @@
     "allow-choose-photos",
     "allow-open-settings",
     "allow-open-external",
-    "allow-show-widget-menu"
+    "allow-show-widget-menu",
+    "allow-get-notes",
+    "allow-save-notes",
+    "allow-get-todos",
+    "allow-save-todos",
+    "allow-get-sun-air",
+    "allow-get-rates"
   ]
 }

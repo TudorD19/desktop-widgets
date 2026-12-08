@@ -25,7 +25,7 @@ const COMMANDS: &[&str] = &[
     "show_widget_menu",
     "get_battery",
     "get_system_stats",
-    "check_update",
+    "get_notes","save_notes","get_todos","save_todos","get_sun_air","get_rates","check_update",
     "install_update",
 ];
 

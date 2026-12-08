@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Sun &amp; Air</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  .widget { background: linear-gradient(170deg, #1d3a66 0%, #14213d 100%); }
+  .widget.night { background: linear-gradient(170deg, #161a33 0%, #0c0e1c 100%); }
+  .content { position: absolute; inset: 0; display: flex; padding: 12px 14px 10px; gap: 12px; }
+  .sun { flex: 1.15; display: flex; flex-direction: column; min-width: 0; }
+  .city { font-size: 12px; font-weight: 700; }
+  .arc { width: 100%; height: 70px; margin-top: 4px; }
+  .arc .path { fill: none; stroke: rgba(255,255,255,.25); stroke-width: 1.5; stroke-dasharray: 3 3; }
+  .arc .done { fill: none; stroke: #ffd60a; stroke-width: 2; stroke-linecap: round; }
+  .arc .horizon { stroke: rgba(255,255,255,.3); stroke-width: 1; }
+  .arc .ball { fill: #ffd60a; filter: drop-shadow(0 0 4px rgba(255,214,10,.8)); }
+  .arc .moon { fill: #e5e5ea; }
+  .times { display: flex; justify-content: space-between; font-size: 11px; margin-top: 2px; }
+  .times b { font-weight: 600; font-variant-numeric: tabular-nums; }
+  .day { font-size: 10px; color: rgba(255,255,255,.55); text-align: center; margin-top: 3px; }
+  .stats { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 10px; min-width: 0; }
+  .stat .k { font-size: 10px; font-weight: 700; color: rgba(255,255,255,.55); letter-spacing: .3px; text-transform: uppercase; }
+  .stat .row { display: flex; align-items: baseline; gap: 6px; }
+  .stat .v { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .stat .l { font-size: 11px; font-weight: 600; }
+  .bar { height: 4px; border-radius: 2px; margin-top: 3px; position: relative; }
+  .bar.uv { background: linear-gradient(90deg, #30d158, #ffd60a, #ff9f0a, #ff453a, #bf5af2); }
+  .bar.aq { background: linear-gradient(90deg, #30d158, #ffd60a, #ff9f0a, #ff453a, #bf5af2, #8e2b3b); }
+  .bar i { position: absolute; top: -2px; width: 8px; height: 8px; border-radius: 50%; background: #fff; border: 1.5px solid #14213d; transform: translateX(-4px); }
+</style>
+</head>
+<body data-kind="sunair">
+  <div class="widget" id="w">
+    <div class="content hidden" id="content">
+      <div class="sun">
+        <div class="city ellipsis" id="city"></div>
+        <svg class="arc" viewBox="0 0 160 70" preserveAspectRatio="xMidYMid meet">
+          <line class="horizon" x1="0" y1="62" x2="160" y2="62"/>
+          <path class="path" d="M 10 62 Q 80 -18 150 62"/>
+          <path class="done" id="done" d="M 10 62 Q 80 -18 150 62"/>
+          <circle class="ball" id="ball" r="5" cx="10" cy="62"/>
+        </svg>
+        <div class="times"><span>↑ <b id="rise">–</b></span><span>↓ <b id="set">–</b></span></div>
+        <div class="day" id="daylen"></div>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <div class="k">UV index</div>
+          <div class="row"><span class="v" id="uv">–</span><span class="l" id="uvL"></span></div>
+          <div class="bar uv"><i id="uvDot"></i></div>
+        </div>
+        <div class="stat">
+          <div class="k">Air quality</div>
+          <div class="row"><span class="v" id="aqi">–</span><span class="l" id="aqiL"></span></div>
+          <div class="bar aq"><i id="aqiDot"></i></div>
+        </div>
+      </div>
+    </div>
+    <div class="hint hidden" id="hint">
+      <div id="hintText"></div>
+      <button id="hintBtn">Open Settings</button>
+    </div>
+  </div>
+  <script src="../bridge.js"></script>
+  <script src="common.js"></script>
+  <script src="sunair.js"></script>
+</body>
+</html>

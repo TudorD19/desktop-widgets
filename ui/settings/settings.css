@@ -58,3 +58,12 @@ small { line-height: 1.5; }
 .chips button.on { background: #0a84ff; border-color: #0a84ff; }
 .chips button:hover { background: #3a3a3c; }
 .chips button.on:hover { background: #409cff; }
+
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; }
+.grid2 .row { border-right: 1px solid #3a3a3c; }
+.grid2 .row:nth-child(2n) { border-right: 0; }
+.grid2 + .row { border-top: 1px solid #3a3a3c; }
+input[type=date] { background: #1c1c1e; border: 1px solid #3a3a3c; color: #fff; border-radius: 8px; padding: 7px 8px; font: inherit; color-scheme: dark; }
+.small-check { align-items: center; gap: 10px; cursor: pointer; font-size: 13px; }
+.small-check input[type=checkbox] { transform: scale(.8); }
+.inline select { flex: 1; min-width: 0; }

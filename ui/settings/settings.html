@@ -14,15 +14,24 @@
   <section>
     <h2>Widgets</h2>
     <div class="card">
-      <label class="row"><span>🎵 Spotify</span><input type="checkbox" data-widget="spotify"></label>
-      <label class="row"><span>⛅ Weather</span><input type="checkbox" data-widget="weather"></label>
-      <label class="row"><span>🔋 Battery</span><input type="checkbox" data-widget="battery"></label>
-      <label class="row"><span>🖼️ Photo</span><input type="checkbox" data-widget="photo"></label>
-      <label class="row"><span>✳️ Claude Status</span><input type="checkbox" data-widget="claude"></label>
-      <label class="row"><span>📅 Calendar</span><input type="checkbox" data-widget="calendar"></label>
-      <label class="row"><span>📰 News</span><input type="checkbox" data-widget="news"></label>
-      <label class="row"><span>🕒 World Clock</span><input type="checkbox" data-widget="clock"></label>
-      <label class="row"><span>📊 System Monitor</span><input type="checkbox" data-widget="system"></label>
+      <div class="grid2">
+        <label class="row"><span>🎵 Spotify</span><input type="checkbox" data-widget="spotify"></label>
+        <label class="row"><span>⛅ Weather</span><input type="checkbox" data-widget="weather"></label>
+        <label class="row"><span>🔋 Battery</span><input type="checkbox" data-widget="battery"></label>
+        <label class="row"><span>🖼️ Photo</span><input type="checkbox" data-widget="photo"></label>
+        <label class="row"><span>✳️ Claude Status</span><input type="checkbox" data-widget="claude"></label>
+        <label class="row"><span>📅 Calendar</span><input type="checkbox" data-widget="calendar"></label>
+        <label class="row"><span>📰 News</span><input type="checkbox" data-widget="news"></label>
+        <label class="row"><span>🕒 World Clock</span><input type="checkbox" data-widget="clock"></label>
+        <label class="row"><span>📊 System Monitor</span><input type="checkbox" data-widget="system"></label>
+        <label class="row"><span>📝 Notes</span><input type="checkbox" data-widget="notes"></label>
+        <label class="row"><span>✅ To-Do</span><input type="checkbox" data-widget="todo"></label>
+        <label class="row"><span>⏱️ Timer</span><input type="checkbox" data-widget="timer"></label>
+        <label class="row"><span>🗓️ Month</span><input type="checkbox" data-widget="month"></label>
+        <label class="row"><span>⏳ Countdown</span><input type="checkbox" data-widget="countdown"></label>
+        <label class="row"><span>🌅 Sun &amp; Air</span><input type="checkbox" data-widget="sunair"></label>
+        <label class="row"><span>💱 Currency</span><input type="checkbox" data-widget="currency"></label>
+      </div>
       <label class="row"><span>Lock widget positions</span><input type="checkbox" id="locked"></label>
       <label class="row"><span>Start with Windows</span><input type="checkbox" id="startWithWindows"></label>
     </div>
@@ -100,6 +109,32 @@
         <div id="clockResults" class="results"></div>
       </div>
       <label class="row"><span>24-hour time</span><input type="checkbox" id="clock24h"></label>
+    </div>
+  </section>
+
+  <section>
+    <h2>Countdown</h2>
+    <div class="card">
+      <div class="row stack">
+        <div id="cdList" class="cal-list"></div>
+        <span>Add a date <small class="muted">(up to 3)</small></span>
+        <div class="inline">
+          <input type="text" id="cdName" placeholder="What's happening? e.g. Mom's birthday" maxlength="40">
+          <input type="date" id="cdDate">
+          <button class="primary" id="cdAdd">Add</button>
+        </div>
+        <label class="inline small-check"><input type="checkbox" id="cdYearly"><span>Repeats every year (birthdays, holidays)</span></label>
+      </div>
+      <div id="cdMsg" class="msg"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Currency</h2>
+    <div class="card">
+      <div class="row"><span>Convert from</span><select id="curBase"></select></div>
+      <div class="row stack"><span>Into <small class="muted">(up to 3)</small></span><div class="inline"><select class="curT"></select><select class="curT"></select><select class="curT"></select></div></div>
+      <div class="row"><small class="muted">Rates are from the European Central Bank and update once each working day. Sun &amp; Air uses the city you picked under Weather.</small></div>
     </div>
   </section>
 

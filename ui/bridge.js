@@ -51,6 +51,13 @@
     choosePhotos: () => invoke('choose_photos').then(fix),
     clearPhotos: () => invoke('clear_photos').then(fix),
 
+    getNotes: () => invoke('get_notes'),
+    saveNotes: (text) => invoke('save_notes', { text }),
+    getTodos: () => invoke('get_todos'),
+    saveTodos: (todos) => invoke('save_todos', { todos }),
+    getSunAir: () => invoke('get_sun_air'),
+    getRates: () => invoke('get_rates'),
+
     checkUpdate: () => invoke('check_update'),
     installUpdate: () => invoke('install_update'),
   };

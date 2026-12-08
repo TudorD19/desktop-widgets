@@ -12,9 +12,14 @@ use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 
 /// Every widget the app knows about, in the order they appear in menus.
-pub const WIDGET_KINDS: [&str; 9] = [
-    "spotify", "weather", "battery", "photo", "claude", "calendar", "news", "clock", "system",
+pub const WIDGET_KINDS: [&str; 16] = [
+    "spotify", "weather", "battery", "photo", "claude", "calendar", "news", "clock", "system", "notes", "todo",
+    "timer", "month", "countdown", "sunair", "currency",
 ];
+
+/// Widgets added in version 2.0. They start switched off so nobody's desktop suddenly
+/// fills up; turn them on in Settings or the tray menu.
+pub const OFF_BY_DEFAULT: [&str; 7] = ["notes", "todo", "timer", "month", "countdown", "sunair", "currency"];
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
@@ -62,6 +67,16 @@ pub struct ClockCity {
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct Countdown {
+    pub name: String,
+    /// "YYYY-MM-DD"
+    pub date: String,
+    /// Birthdays and holidays: once the date passes, count down to the same day next year.
+    #[serde(default)]
+    pub yearly: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Settings {
     /// "fahrenheit" or "celsius"
@@ -82,6 +97,13 @@ pub struct Settings {
     pub news_sources: Vec<NewsSource>,
     pub clock_cities: Vec<ClockCity>,
     pub clock24h: bool,
+    /// Encrypted text of the Notes widget.
+    pub notes: Option<String>,
+    /// Encrypted list for the To-Do widget.
+    pub todos: Option<String>,
+    pub countdowns: Vec<Countdown>,
+    pub currency_base: String,
+    pub currency_targets: Vec<String>,
     pub widgets: BTreeMap<String, WidgetState>,
     /// Set once settings were imported from the old Electron app (or there was nothing to import).
     pub migrated: bool,
@@ -105,6 +127,11 @@ impl Default for Settings {
             }],
             clock_cities: Vec::new(),
             clock24h: false,
+            notes: None,
+            todos: None,
+            countdowns: Vec::new(),
+            currency_base: "USD".into(),
+            currency_targets: vec!["EUR".into(), "GBP".into(), "JPY".into()],
             widgets: BTreeMap::new(),
             migrated: false,
         };
@@ -119,7 +146,9 @@ impl Settings {
     /// Fixes anything missing or out of range (for example after loading an older or hand-edited file).
     pub fn normalize(&mut self) {
         for kind in WIDGET_KINDS {
-            self.widgets.entry(kind.to_string()).or_default();
+            self.widgets
+                .entry(kind.to_string())
+                .or_insert_with(|| WidgetState { enabled: !OFF_BY_DEFAULT.contains(&kind), ..Default::default() });
         }
         self.widgets.retain(|k, _| WIDGET_KINDS.contains(&k.as_str()));
         if self.units != "celsius" && self.units != "fahrenheit" {
@@ -130,6 +159,14 @@ impl Settings {
         }
         self.clock_cities.retain(|c| c.timezone.parse::<chrono_tz::Tz>().is_ok());
         self.clock_cities.truncate(crate::MAX_CLOCK_CITIES);
+        self.countdowns = crate::extras::clean_countdowns(std::mem::take(&mut self.countdowns));
+        if !crate::extras::is_currency(&self.currency_base) {
+            self.currency_base = "USD".into();
+        }
+        let mut seen = std::collections::HashSet::new();
+        let base = self.currency_base.clone();
+        self.currency_targets.retain(|c| crate::extras::is_currency(c) && *c != base && seen.insert(c.clone()));
+        self.currency_targets.truncate(crate::extras::MAX_CURRENCY_TARGETS);
         let mut seen = std::collections::HashSet::new();
         self.news_sources.retain(|s| seen.insert(s.url.clone()));
         for w in self.widgets.values_mut() {
@@ -276,6 +313,8 @@ mod tests {
         assert!(s.widget("photo").large);
         // New widgets get added and start switched on.
         assert!(s.widget("news").enabled);
+        // ...but the ones added in 2.0 start off.
+        assert!(!s.widget("notes").enabled && !s.widget("currency").enabled);
         assert_eq!(s.widgets.len(), WIDGET_KINDS.len());
         assert!(!s.migrated);
     }
@@ -289,5 +328,10 @@ mod tests {
         assert_eq!(s.units, "fahrenheit");
         assert_eq!(s.photo_interval, 15);
         assert!(s.clock_cities.is_empty());
+        let mut s: Settings =
+            serde_json::from_str(r#"{"currencyBase":"BTC","currencyTargets":["EUR","EUR","USD","zzz","GBP","JPY","INR"]}"#).unwrap();
+        s.normalize();
+        assert_eq!(s.currency_base, "USD");
+        assert_eq!(s.currency_targets, ["EUR", "GBP", "JPY"]);
     }
 }
